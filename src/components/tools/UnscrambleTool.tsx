@@ -312,10 +312,10 @@ export default function UnscrambleTool({
                     ) : null}
                   </div>
 
-                  {/* Sticky sideways-scrolling length jump chips */}
+                  {/* Sticky sideways-scrolling length jump chips (mobile only; desktop uses sidebar) */}
                   {result.groups.length > 1 ? (
                     <div
-                      className="sticky top-16 md:top-0 z-20 -mx-gutter-lg px-gutter-lg md:mx-0 md:px-0 py-gutter-sm bg-surface border-b border-outline flex items-center gap-gutter-sm overflow-x-auto"
+                      className="md:hidden sticky top-16 z-20 -mx-gutter-lg px-gutter-lg py-gutter-sm bg-surface border-b border-outline flex items-center gap-gutter-sm overflow-x-auto"
                       role="group"
                       aria-label="Jump to word length"
                     >

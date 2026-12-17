@@ -326,7 +326,7 @@ export default function HeroLensCanvas({ onReady }: { onReady?: () => void }) {
       aria-hidden="true"
       data-hero-3d={active ? 'active' : 'paused'}
     >
-      <div className="pointer-events-none absolute w-[120px] h-[120px] md:w-72 md:h-72 rounded-full bg-surface-container-low" />
+      <div className="pointer-events-none absolute w-[120px] h-[120px] md:w-48 md:h-48 lg:w-72 lg:h-72 rounded-full bg-surface-container-low" />
 
       <div className="absolute inset-0">
         <Canvas
@@ -342,8 +342,8 @@ export default function HeroLensCanvas({ onReady }: { onReady?: () => void }) {
       {/* Sharp inside circular lens, soft frosted transition outside */}
       <div className="hero-lens-blur pointer-events-none absolute inset-0" />
 
-      <div className="pointer-events-none relative w-[120px] h-[120px] md:w-72 md:h-72 rounded-full border-2 border-primary">
-        <span className="absolute top-2 right-4 md:top-6 md:right-9 w-2.5 h-2.5 md:w-4 md:h-4 rounded-full bg-tangerine" />
+      <div className="pointer-events-none relative w-[120px] h-[120px] md:w-48 md:h-48 lg:w-72 lg:h-72 rounded-full border-2 border-primary">
+        <span className="absolute top-2 right-4 md:top-4 md:right-6 lg:top-6 lg:right-9 w-2.5 h-2.5 md:w-3 md:h-3 lg:w-4 lg:h-4 rounded-full bg-tangerine" />
       </div>
     </div>
   );

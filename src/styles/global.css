@@ -210,6 +210,16 @@ html[data-theme="dark"] .theme-icon-moon {
 @media (min-width: 768px) {
   .hero-lens-blur {
     background: radial-gradient(
+      circle 94px at center,
+      transparent 96%,
+      color-mix(in srgb, var(--ll-surface) 62%, transparent) 100%
+    );
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-lens-blur {
+    background: radial-gradient(
       circle 142px at center,
       transparent 96%,
       color-mix(in srgb, var(--ll-surface) 62%, transparent) 100%
