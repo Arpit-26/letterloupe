@@ -1,20 +1,67 @@
+import { useEffect, useRef } from 'react';
+import {
+  AD_VARIANT_SPECS,
+  getAdSenseClient,
+  isAdsEnabled,
+  pushAdSlotOnce,
+  type AdSlotVariant,
+} from '../../lib/ads';
+
 interface AdSlotProps {
-  variant: 'mobile' | 'desktop-sidebar';
+  slot?: string;
+  variant: AdSlotVariant;
   className?: string;
 }
 
-export function AdSlot({ variant, className = '' }: AdSlotProps) {
-  const sizeClass =
-    variant === 'mobile'
-      ? 'flex w-[320px] h-[100px] lg:hidden mx-auto'
-      : 'hidden lg:flex w-[300px] h-[250px]';
+export function AdSlot({ slot = 'letterloupe-tool-slot', variant, className = '' }: AdSlotProps) {
+  const adsEnabled = isAdsEnabled();
+  const adClient = getAdSenseClient();
+  const spec = AD_VARIANT_SPECS[variant];
+  const insRef = useRef<HTMLModElement>(null);
+
+  useEffect(() => {
+    if (!adsEnabled) return;
+    pushAdSlotOnce(insRef.current, slot);
+  }, [adsEnabled, slot]);
+
+  if (!adsEnabled) {
+    return null;
+  }
 
   return (
     <aside
       aria-label="Advertisements"
-      className={`${sizeClass} rounded-card bg-surface-container-low border border-outline flex-col items-center justify-center shrink-0 select-none ${className}`}
+      data-ad-wrapper={variant}
+      data-ad-slot-name={slot}
+      className={`${spec.containerClass} flex-col items-center justify-center shrink-0 select-none ${className}`}
     >
-      <span className="font-label text-label-sm text-on-surface-variant">Advertisements</span>
+      <p className="font-label text-label-sm uppercase tracking-wider text-on-surface-variant mb-2">
+        Advertisements
+      </p>
+      <div
+        className="w-full rounded-card ring-1 ring-outline bg-surface-container-low/60 flex items-center justify-center"
+        style={
+          spec.isResponsive
+            ? { minHeight: `${spec.heightPx}px` }
+            : { minHeight: `${spec.heightPx}px`, height: `${spec.heightPx}px` }
+        }
+      >
+        <ins
+          ref={insRef}
+          className="adsbygoogle"
+          style={{
+            display: 'block',
+            width: spec.isResponsive ? '100%' : '300px',
+            ...(spec.isResponsive
+              ? { minHeight: `${spec.heightPx}px` }
+              : { height: `${spec.heightPx}px` }),
+          }}
+          data-ad-client={adClient || undefined}
+          data-ad-slot={slot}
+          data-ad-format={spec.isResponsive ? 'auto' : undefined}
+          data-full-width-responsive={spec.isResponsive ? 'true' : undefined}
+        />
+      </div>
     </aside>
   );
 }

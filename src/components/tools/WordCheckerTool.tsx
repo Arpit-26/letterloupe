@@ -148,11 +148,11 @@ export default function WordCheckerTool() {
           )}
         </section>
 
-        <AdSlot variant="mobile" />
+        <AdSlot variant="mobile" slot="checker-after-result" />
       </div>
 
       <aside className="hidden lg:flex lg:col-span-5 flex-col gap-gutter-lg min-w-0">
-        <AdSlot variant="desktop-sidebar" />
+        <AdSlot variant="desktop-sidebar" slot="checker-sidebar" />
       </aside>
     </div>
   );

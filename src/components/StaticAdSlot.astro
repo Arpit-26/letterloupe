@@ -1,23 +1,14 @@
 ---
+import AdSlot from './AdSlot.astro';
+import type { AdSlotVariant } from '../lib/ads';
+
 interface Props {
-  variant: 'mobile' | 'desktop-sidebar';
+  slot?: string;
+  variant: AdSlotVariant;
   className?: string;
 }
 
-const { variant, className = '' } = Astro.props;
-const isMobile = variant === 'mobile';
+const { slot = 'letterloupe-slot', variant, className = '' } = Astro.props;
 ---
 
-<aside
-  aria-label="Advertisement"
-  data-ad-slot={variant}
-  class={`flex-col items-center justify-center rounded-card border border-dashed border-outline bg-surface-container-low/60 px-gutter-sm py-gutter-xs select-none ${
-    isMobile
-      ? 'flex lg:hidden w-[320px] h-[100px] mx-auto my-gutter-lg'
-      : 'hidden lg:flex w-[300px] h-[250px] mx-auto my-gutter-md'
-  } ${className}`}
->
-  <span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
-    Advertisements
-  </span>
-</aside>
+<AdSlot slot={slot} variant={variant} className={className} />

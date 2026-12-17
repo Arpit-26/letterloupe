@@ -1,0 +1,66 @@
+---
+import type { ToolGuideData } from '../lib/word-engine/tool-guides';
+
+interface Props {
+  guide: ToolGuideData;
+}
+
+const { guide } = Astro.props;
+---
+
+<section
+  aria-label={guide.heading}
+  data-tool-guide={guide.key}
+  class="flex flex-col gap-gutter-lg pt-gutter-lg border-t border-outline"
+>
+  <div class="flex flex-col gap-gutter-xs">
+    <h2 class="font-headline text-headline-md text-on-surface">{guide.heading}</h2>
+    <p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty">
+      {guide.summarySentence}
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+    <article class="lg:col-span-6 rounded-card bg-surface-container-low border border-outline p-gutter-lg flex flex-col gap-gutter-xs">
+      <h3 class="font-headline text-headline-sm text-on-surface">{guide.exampleTitle}</h3>
+      <p class="font-body text-body-md text-on-surface-variant text-pretty">{guide.exampleBody}</p>
+    </article>
+
+    <article class="lg:col-span-6 rounded-card bg-surface-container-low border border-outline p-gutter-lg flex flex-col gap-gutter-xs">
+      <h3 class="font-headline text-headline-sm text-on-surface">{guide.stepsHeading}</h3>
+      <ol class="list-decimal pl-5 flex flex-col gap-1.5 font-body text-body-md text-on-surface-variant">
+        {guide.steps.map((step) => <li>{step}</li>)}
+      </ol>
+    </article>
+  </div>
+
+  <div class="flex flex-col gap-gutter-sm">
+    <h3 class="font-headline text-headline-sm text-on-surface">Related word lists</h3>
+    <div class="flex flex-wrap gap-gutter-xs">
+      {
+        guide.relatedLinks.map((link) => (
+          <a
+            href={link.href}
+            class="min-h-12 px-gutter-md rounded-tile bg-surface-container-low border border-outline hover:border-primary inline-flex items-center font-label text-label-md text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-gutter-sm">
+    <h3 class="font-headline text-headline-sm text-on-surface">Frequently asked questions</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+      {
+        guide.faqs.map((faq) => (
+          <article class="rounded-card bg-surface-container-low border border-outline p-gutter-lg flex flex-col gap-gutter-xs">
+            <h4 class="font-headline text-headline-sm text-on-surface">{faq.question}</h4>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty">{faq.answer}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

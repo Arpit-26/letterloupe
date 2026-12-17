@@ -1,15 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import WordCheckerTool from '../components/tools/WordCheckerTool';
+import ToolGuideSection from '../components/ToolGuideSection.astro';
+import ReportProblemLink from '../components/ReportProblemLink.astro';
+import { getToolGuides } from '../lib/word-engine/tool-guides';
+
+const guides = await getToolGuides();
+const guide = guides['word-checker'];
 ---
 
 <BaseLayout
-  title="Word Checker — Verify English Words | LetterLens"
+  title="Word Checker — Verify English Words | LetterLoupe"
   description="Check instantly whether a word appears in the public-domain ENABLE list of 172,823 English words."
   activeTab="unscramble"
   ogType="word-checker"
   pageKind="tool"
-  toolName="LetterLens Word Checker"
+  toolName="LetterLoupe Word Checker"
+  faqs={guide.faqs}
 >
   <div class="max-w-5xl mx-auto flex flex-col gap-gutter-xl pb-gutter-xl">
     <header class="flex flex-col gap-gutter-xs pb-gutter-lg border-b border-outline">
@@ -22,5 +29,9 @@ import WordCheckerTool from '../components/tools/WordCheckerTool';
     </header>
 
     <WordCheckerTool client:load />
+
+    <ToolGuideSection guide={guide} />
+
+    <ReportProblemLink />
   </div>
 </BaseLayout>

@@ -84,7 +84,7 @@ export default function InstallAppCard() {
           </div>
           <div className="flex flex-col gap-gutter-xs">
             <h2 className="font-headline text-headline-sm text-on-surface">
-              Add LetterLens to your home screen
+              Add LetterLoupe to your home screen
             </h2>
             <p className="font-body text-body-md text-on-surface-variant">
               Opens full-screen like an installed app with one-tap access and offline word support.
@@ -117,7 +117,7 @@ export default function InstallAppCard() {
           </div>
           <div className="flex flex-col gap-gutter-xs">
             <h2 className="font-headline text-headline-sm text-on-surface">
-              Add LetterLens on iPhone &amp; iPad
+              Add LetterLoupe on iPhone &amp; iPad
             </h2>
             <p className="font-body text-body-md text-on-surface-variant">
               Save it to your home screen from Safari&apos;s Share menu.
@@ -154,11 +154,11 @@ export default function InstallAppCard() {
         </div>
         <div className="flex flex-col gap-gutter-xs">
           <h2 className="font-headline text-headline-sm text-on-surface">
-            {installedNotice ? 'LetterLens is installed' : 'Works offline as an app'}
+            {installedNotice ? 'LetterLoupe is installed' : 'Works offline as an app'}
           </h2>
           <p className="font-body text-body-md text-on-surface-variant">
             {installedNotice
-              ? 'Open LetterLens from your home screen or app launcher anytime.'
+              ? 'Open LetterLoupe from your home screen or app launcher anytime.'
               : 'When your browser allows installation, an Install app button appears here automatically.'}
           </p>
         </div>

@@ -1,0 +1,147 @@
+---
+import { ChevronRight } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getEnableWordStats } from '../lib/word-engine/stats';
+
+const stats = await getEnableWordStats();
+---
+
+<BaseLayout
+  title="ENABLE Word List Statistics by Length & Letter | LetterLoupe"
+  description={`Dated ENABLE dictionary statistics computed across ${stats.totalWords.toLocaleString('en-US')} English words: word counts by length (2–28), top starting/ending letters, 5-letter frequencies, and Q-without-U words.`}
+  activeTab="more"
+  ogType="info"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Word Stats', path: '/word-stats/' },
+  ]}
+>
+  <div class="max-w-5xl mx-auto flex flex-col gap-gutter-xl pb-gutter-xl">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-body-sm text-on-surface-variant">
+      <a href="/" class="hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1">
+        Home
+      </a>
+      <ChevronRight size={16} aria-hidden="true" />
+      <span aria-current="page" class="text-on-surface font-medium">Word stats</span>
+    </nav>
+
+    <header class="flex flex-col gap-gutter-sm">
+      <h1 class="font-headline text-display-lg-mobile md:text-headline-lg text-on-surface text-balance">
+        ENABLE word statistics
+      </h1>
+      <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+        Exact figures computed directly from the {stats.totalWords.toLocaleString('en-US')}-word public-domain ENABLE dictionary (<time datetime={stats.computedDateIso}>{stats.computedDateFormatted}</time>).
+      </p>
+    </header>
+
+    <section aria-label="Word counts and common boundary letters by length" class="flex flex-col gap-gutter-md">
+      <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-on-surface">Total words by length (2–28 letters)</h2>
+        <p class="font-label text-label-sm text-on-surface-variant">
+          Data snapshot: <time datetime={stats.computedDateIso}>{stats.computedDateFormatted}</time>
+        </p>
+      </div>
+
+      <div class="rounded-card bg-surface-container-low border border-outline overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[560px]">
+          <thead>
+            <tr class="border-b border-outline font-label text-label-sm text-on-surface-variant">
+              <th scope="col" class="px-gutter-md py-gutter-sm">Length</th>
+              <th scope="col" class="px-gutter-md py-gutter-sm">Words</th>
+              <th scope="col" class="px-gutter-md py-gutter-sm">Share</th>
+              <th scope="col" class="px-gutter-md py-gutter-sm">Top first letter</th>
+              <th scope="col" class="px-gutter-md py-gutter-sm">Top last letter</th>
+            </tr>
+          </thead>
+          <tbody class="font-body text-body-sm text-on-surface divide-y divide-outline">
+            {
+              stats.lengthRows.map((row) => (
+                <tr>
+                  <th scope="row" class="px-gutter-md py-gutter-sm font-label text-label-md">
+                    {row.length >= 3 && row.length <= 8 ? (
+                      <a href={`/words/${row.length}-letter/`} class="text-primary hover:underline">
+                        {row.length} letters
+                      </a>
+                    ) : (
+                      <span>{row.length} letters</span>
+                    )}
+                  </th>
+                  <td class="px-gutter-md py-gutter-sm tabular-nums">{row.count.toLocaleString('en-US')}</td>
+                  <td class="px-gutter-md py-gutter-sm tabular-nums text-on-surface-variant">{row.pctOfTotal}%</td>
+                  <td class="px-gutter-md py-gutter-sm tabular-nums">
+                    <strong>{row.topFirstLetter}</strong> ({row.topFirstCount.toLocaleString('en-US')})
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm tabular-nums">
+                    <strong>{row.topLastLetter}</strong> ({row.topLastCount.toLocaleString('en-US')})
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-label="Share of 5-letter words containing each letter" class="flex flex-col gap-gutter-md">
+      <h2 class="font-headline text-headline-md text-on-surface">
+        Share of {stats.fiveLetterTotal.toLocaleString('en-US')} 5-letter words containing each letter
+      </h2>
+      <div class="rounded-card bg-surface-container-low border border-outline overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-outline font-label text-label-sm text-on-surface-variant">
+              <th scope="col" class="px-gutter-md py-gutter-sm">Letter</th>
+              <th scope="col" class="px-gutter-md py-gutter-sm">5-letter words</th>
+              <th scope="col" class="px-gutter-md py-gutter-sm">Share of 5-letter list</th>
+              <th scope="col" class="px-gutter-md py-gutter-sm">Browse list</th>
+            </tr>
+          </thead>
+          <tbody class="font-body text-body-sm text-on-surface divide-y divide-outline">
+            {
+              stats.fiveLetterShares.map((item) => (
+                <tr>
+                  <th scope="row" class="px-gutter-md py-gutter-sm font-tile text-tile-md">
+                    {item.letter}
+                  </th>
+                  <td class="px-gutter-md py-gutter-sm tabular-nums">{item.count.toLocaleString('en-US')}</td>
+                  <td class="px-gutter-md py-gutter-sm tabular-nums text-on-surface-variant">
+                    {item.pctOfFiveLetter}%
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    {item.containingHref ? (
+                      <a href={item.containingHref} class="text-primary font-label text-label-sm hover:underline">
+                        5-letter containing {item.letter}
+                      </a>
+                    ) : (
+                      <span class="text-on-surface-variant">—</span>
+                    )}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-label="Words with Q and no U" class="flex flex-col gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 class="font-headline text-headline-md text-on-surface">
+          Words with Q but no U ({stats.qWithoutUWords.length})
+        </h2>
+        <p class="font-body text-body-md text-on-surface-variant text-pretty">
+          All {stats.qWithoutUWords.length} ENABLE entries containing the letter Q without a U anywhere in the word.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-gutter-xs" translate="no">
+        {
+          stats.qWithoutUWords.map((word) => (
+            <span class="min-h-10 px-gutter-md py-1.5 rounded-tile bg-surface-container-low border border-outline inline-flex items-center font-tile text-tile-sm text-on-surface">
+              {word}
+            </span>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</BaseLayout>

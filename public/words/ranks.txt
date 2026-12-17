@@ -1,4 +1,4 @@
-# LetterLens ENABLE word common-first ranks (1 = most common). Published under CC BY-SA 4.0.
+# LetterLoupe ENABLE word common-first ranks (1 = most common). Published under CC BY-SA 4.0.
 # Derived using wordfreq (https://github.com/rspeer/wordfreq). See LICENSE-RANKS.txt for attributions.
 1	THE
 2	TO

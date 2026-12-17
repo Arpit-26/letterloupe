@@ -1,13 +1,27 @@
 ---
-import { ChevronRight, Mail } from '@lucide/astro';
+import { ChevronRight } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactForm from '../components/tools/ContactForm';
+
+const formEndpoint = (
+  import.meta.env.PUBLIC_FORM_ENDPOINT ??
+  (typeof process !== 'undefined' ? process.env?.PUBLIC_FORM_ENDPOINT : '') ??
+  ''
+).trim();
+
+const formAccessKey = (
+  import.meta.env.PUBLIC_FORM_ACCESS_KEY ??
+  (typeof process !== 'undefined' ? process.env?.PUBLIC_FORM_ACCESS_KEY : '') ??
+  ''
+).trim();
 ---
 
 <BaseLayout
-  title="Contact LetterLens — Feedback & Support"
-  description="Get in touch with LetterLens to report dictionary issues, accessibility bugs, or feature ideas."
+  title="Contact LetterLoupe — Feedback & Support"
+  description="Get in touch with LetterLoupe to report dictionary issues, accessibility bugs, or feature ideas."
   activeTab="more"
   ogType="info"
+  pageKind="contact"
   breadcrumbs={[
     { name: 'Home', path: '/' },
     { name: 'Contact', path: '/contact/' },
@@ -24,36 +38,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     <header class="flex flex-col gap-gutter-sm">
       <h1 class="font-headline text-display-lg-mobile md:text-headline-lg text-on-surface text-balance">
-        Contact LetterLens
+        Contact LetterLoupe
       </h1>
       <p class="font-body text-body-lg text-on-surface-variant text-pretty">
-        Have a question about a word result, accessibility support, or how LetterLens works? Reach out directly below.
+        Report a bug, flag a missing or incorrect word, share a review, or suggest a feature using the form below.
       </p>
     </header>
 
-    <section class="rounded-card bg-surface-container-low border border-outline p-gutter-lg flex flex-col gap-gutter-md">
-      <h2 class="font-headline text-headline-md text-on-surface">Direct email</h2>
-      <p class="font-body text-body-md text-on-surface-variant text-pretty">
-        Because LetterLens is a fast static web app with no user accounts or tracking databases, email is the best way to reach us:
-      </p>
-      <div>
-        <a
-          href="mailto:hello@letterlens.app?subject=LetterLens%20Feedback"
-          class="inline-flex items-center gap-2 min-h-12 px-gutter-lg rounded-full bg-primary text-on-primary font-label text-label-md hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-        >
-          <Mail size={18} aria-hidden="true" />
-          <span>hello@letterlens.app</span>
-        </a>
-      </div>
-    </section>
-
-    <section class="rounded-card bg-surface border border-outline p-gutter-lg flex flex-col gap-gutter-sm">
-      <h2 class="font-headline text-headline-sm text-on-surface">Helpful details to include</h2>
-      <ul class="list-disc pl-5 flex flex-col gap-1 font-body text-body-md text-on-surface-variant">
-        <li>The tool or page URL (for example, <code>/five-letter/</code> or a <code>/words/</code> list).</li>
-        <li>The letters or pattern you entered.</li>
-        <li>Your browser and operating system if reporting a layout or offline issue.</li>
-      </ul>
-    </section>
+    <ContactForm client:load endpoint={formEndpoint} accessKey={formAccessKey} />
   </div>
 </BaseLayout>

@@ -2,8 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { SITE } from '../src/lib/site';
+
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
-const SITE_ORIGIN = 'https://letterlens.netlify.app';
+const SITE_ORIGIN = SITE;
 const FORBIDDEN_TRADEMARKS = /\b(wordle|scrabble|spelling bee|words with friends)\b/i;
 
 function readDist(relPath: string): string {
@@ -46,7 +48,7 @@ describe('Phase 6 SEO, schema, OG images, sitemaps, and AI crawler files', () =>
     expect(robotsTxt).toContain(`Sitemap: ${SITE_ORIGIN}/sitemap-index.xml`);
 
     const llmsTxt = readDist('llms.txt');
-    expect(llmsTxt).toContain('# LetterLens');
+    expect(llmsTxt).toContain('# LetterLoupe');
     expect(llmsTxt).toContain(`${SITE_ORIGIN}/words/`);
     expect(llmsTxt).toContain(`${SITE_ORIGIN}/about/`);
     expect(llmsTxt).toContain(`${SITE_ORIGIN}/words/ranks.txt`);
@@ -65,21 +67,50 @@ describe('Phase 6 SEO, schema, OG images, sitemaps, and AI crawler files', () =>
     expect(toolsMap).not.toContain('/og/');
     expect(patternsMap).toContain(`${SITE_ORIGIN}/words/</loc>`);
     expect(patternsMap).toContain(`${SITE_ORIGIN}/words/5-letter/starting-with-a/</loc>`);
+
+    for (const xml of [toolsMap, patternsMap]) {
+      const urls = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)];
+      expect(urls.length).toBeGreaterThan(0);
+      for (const m of urls) {
+        expect(m[1]).toMatch(/<lastmod>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/);
+      }
+    }
+
+    const manifest = JSON.parse(readDist('manifest.webmanifest'));
+    expect(manifest.id).toBe(`${SITE_ORIGIN}/`);
   });
+
+  it('contains zero "letterlens", "netlify", or email addresses anywhere in dist/', () => {
+    const textExt = /\.(html|js|mjs|css|xml|txt|webmanifest|json|svg)$/i;
+    const walkAll = (dir: string): string[] =>
+      fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        const full = path.join(dir, entry.name);
+        return entry.isDirectory() ? walkAll(full) : [full];
+      });
+
+    for (const filePath of walkAll(DIST_DIR)) {
+      if (!textExt.test(filePath)) continue;
+      const content = fs.readFileSync(filePath, 'utf8');
+      expect(content, `Unexpected "letterlens" in ${filePath}`).not.toMatch(/letterlens/i);
+      expect(content, `Unexpected "netlify" in ${filePath}`).not.toMatch(/netlify/i);
+      expect(content, `Unexpected email in ${filePath}`).not.toMatch(/hello@|mailto:/i);
+    }
+  }, 15_000);
 
   it('validates canonical, OG/Twitter, H1, and typed JSON-LD across every page type', () => {
     const representativePages = [
-      { file: 'index.html', kind: 'tool', og: 'home.png', hasCrumb: false, faqCount: 0 },
-      { file: 'five-letter/index.html', kind: 'tool', og: 'five-letter.png', hasCrumb: false, faqCount: 0 },
-      { file: 'finder/index.html', kind: 'tool', og: 'finder.png', hasCrumb: false, faqCount: 0 },
-      { file: 'anagram/index.html', kind: 'tool', og: 'anagram.png', hasCrumb: false, faqCount: 0 },
-      { file: 'word-checker/index.html', kind: 'tool', og: 'word-checker.png', hasCrumb: false, faqCount: 0 },
+      { file: 'index.html', kind: 'tool', og: 'home.png', hasCrumb: false, faqCount: 4 },
+      { file: 'five-letter/index.html', kind: 'tool', og: 'five-letter.png', hasCrumb: false, faqCount: 4 },
+      { file: 'finder/index.html', kind: 'tool', og: 'finder.png', hasCrumb: false, faqCount: 4 },
+      { file: 'anagram/index.html', kind: 'tool', og: 'anagram.png', hasCrumb: false, faqCount: 4 },
+      { file: 'word-checker/index.html', kind: 'tool', og: 'word-checker.png', hasCrumb: false, faqCount: 4 },
       { file: 'more/index.html', kind: 'webpage', og: 'more.png', hasCrumb: false, faqCount: 0 },
       { file: 'words/index.html', kind: 'webpage', og: 'pattern.png', hasCrumb: true, faqCount: 0 },
       { file: 'words/5-letter/index.html', kind: 'webpage', og: 'pattern.png', hasCrumb: true, faqCount: 0 },
       { file: 'words/5-letter/starting-with-a/index.html', kind: 'webpage', og: 'pattern.png', hasCrumb: true, faqCount: 3 },
+      { file: 'word-stats/index.html', kind: 'webpage', og: 'info.png', hasCrumb: true, faqCount: 0 },
       { file: 'about/index.html', kind: 'webpage', og: 'info.png', hasCrumb: true, faqCount: 3 },
-      { file: 'contact/index.html', kind: 'webpage', og: 'info.png', hasCrumb: true, faqCount: 0 },
+      { file: 'contact/index.html', kind: 'contact', og: 'info.png', hasCrumb: true, faqCount: 0 },
       { file: 'privacy/index.html', kind: 'webpage', og: 'info.png', hasCrumb: true, faqCount: 0 },
       { file: 'terms/index.html', kind: 'webpage', og: 'info.png', hasCrumb: true, faqCount: 0 },
     ] as const;
@@ -112,6 +143,11 @@ describe('Phase 6 SEO, schema, OG images, sitemaps, and AI crawler files', () =>
       expect(types.has('Organization')).toBe(true);
       expect(types.has('WebSite')).toBe(true);
 
+      const orgNode = graph.find((n) => n['@type'] === 'Organization');
+      const cp = orgNode?.contactPoint as Record<string, unknown> | undefined;
+      expect(cp?.url).toBe(`${SITE_ORIGIN}/contact/`);
+      expect(cp?.email).toBeUndefined();
+
       const websiteNode = graph.find((n) => n['@type'] === 'WebSite');
       expect(websiteNode?.potentialAction).toBeUndefined();
 
@@ -120,6 +156,8 @@ describe('Phase 6 SEO, schema, OG images, sitemaps, and AI crawler files', () =>
         const appNode = graph.find((n) => n['@type'] === 'WebApplication');
         expect((appNode?.offers as Record<string, unknown>)?.price).toBe('0');
         expect((appNode?.offers as Record<string, unknown>)?.priceCurrency).toBe('USD');
+      } else if (entry.kind === 'contact') {
+        expect(types.has('ContactPage')).toBe(true);
       }
 
       if (entry.hasCrumb) {
@@ -184,7 +222,7 @@ describe('Phase 6 SEO, schema, OG images, sitemaps, and AI crawler files', () =>
       });
 
     const htmlFiles = walk(DIST_DIR).filter((f) => path.basename(f) !== '404.html');
-    expect(htmlFiles.length).toBe(461);
+    expect(htmlFiles.length).toBe(462);
 
     const titles = new Set<string>();
     const descs = new Set<string>();

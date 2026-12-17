@@ -6,7 +6,7 @@ const ENABLE_PATH = path.join(ROOT, 'data', 'enable1.txt');
 const RANKS_PATH = path.join(ROOT, 'data', 'enable1-ranks.txt');
 const OUT_DIR = path.join(ROOT, 'public', 'words');
 
-const LICENSE_TEXT = `LetterLens Word Frequency Rank Data — Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+const LICENSE_TEXT = `LetterLoupe Word Frequency Rank Data — Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
 
 1. Word List (words/{length}.txt word entries):
    Derived from ENABLE (Enhanced North American Benchmark Lexicon), which is in the public domain.
@@ -92,7 +92,7 @@ export function buildWordFiles() {
 
   rankedPairs.sort((a, b) => a.rank - b.rank);
   const ranksHeader =
-    '# LetterLens ENABLE word common-first ranks (1 = most common). Published under CC BY-SA 4.0.\n' +
+    '# LetterLoupe ENABLE word common-first ranks (1 = most common). Published under CC BY-SA 4.0.\n' +
     '# Derived using wordfreq (https://github.com/rspeer/wordfreq). See LICENSE-RANKS.txt for attributions.\n';
   const ranksBody = rankedPairs.map((e) => `${e.rank}\t${e.word}`).join('\n') + '\n';
   fs.writeFileSync(path.join(OUT_DIR, 'ranks.txt'), ranksHeader + ranksBody, 'utf8');

@@ -361,11 +361,11 @@ export default function FinderTool() {
                 })}
               </div>
 
-              <AdSlot variant="mobile" className="mt-gutter-md" />
+              <AdSlot variant="mobile" slot="finder-after-results" />
             </div>
 
             <aside className="hidden lg:flex lg:col-span-4 flex-col gap-gutter-lg sticky top-gutter-xl min-w-0">
-              <AdSlot variant="desktop-sidebar" />
+              <AdSlot variant="desktop-tall" slot="finder-results-sidebar" />
             </aside>
           </section>
         )

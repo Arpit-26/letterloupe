@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import { ChevronRight, Search } from '@lucide/astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import StaticAdSlot from '../../../components/StaticAdSlot.astro';
+import ReportProblemLink from '../../../components/ReportProblemLink.astro';
 import { getAllPatternDataset, type PatternLengthHubData } from '../../../lib/word-engine/patterns';
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -122,5 +123,7 @@ const { hub } = Astro.props;
         <StaticAdSlot variant="desktop-sidebar" />
       </aside>
     </div>
+
+    <ReportProblemLink />
   </div>
 </BaseLayout>

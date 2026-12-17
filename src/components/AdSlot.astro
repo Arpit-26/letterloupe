@@ -1,0 +1,60 @@
+---
+import {
+  AD_VARIANT_SPECS,
+  getAdSenseClient,
+  isAdsEnabled,
+  type AdSlotVariant,
+} from '../lib/ads';
+
+interface Props {
+  slot: string;
+  variant?: AdSlotVariant;
+  className?: string;
+}
+
+const { slot, variant = 'mobile', className = '' } = Astro.props;
+const adsEnabled = isAdsEnabled();
+const adClient = getAdSenseClient();
+const spec = AD_VARIANT_SPECS[variant];
+---
+
+{
+  adsEnabled ? (
+    <aside
+      aria-label="Advertisements"
+      data-ad-wrapper={variant}
+      data-ad-slot-name={slot}
+      class={`${spec.containerClass} flex-col items-center justify-center shrink-0 select-none ${className}`}
+    >
+      <p class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant mb-2">
+        Advertisements
+      </p>
+      <div
+        class="w-full rounded-card ring-1 ring-outline bg-surface-container-low/60 flex items-center justify-center"
+        style={spec.isResponsive ? `min-height:${spec.heightPx}px;` : `min-height:${spec.heightPx}px;height:${spec.heightPx}px;`}
+      >
+        <ins
+          class="adsbygoogle"
+          style={spec.insStyle}
+          data-ad-client={adClient || undefined}
+          data-ad-slot={slot}
+          data-ad-format={spec.isResponsive ? 'auto' : undefined}
+          data-full-width-responsive={spec.isResponsive ? 'true' : undefined}
+        />
+      </div>
+      <script is:inline define:vars={{ slot }}>
+        (function () {
+          var el = document.querySelector('ins.adsbygoogle[data-ad-slot="' + slot + '"]');
+          if (!el || el.dataset.llAdPushed === 'true') return;
+          window.__llPushedAdSlots = window.__llPushedAdSlots || new Set();
+          if (window.__llPushedAdSlots.has(slot)) return;
+          el.dataset.llAdPushed = 'true';
+          window.__llPushedAdSlots.add(slot);
+          try {
+            (window.adsbygoogle = window.adsbygoogle || []).push({});
+          } catch (e) {}
+        })();
+      </script>
+    </aside>
+  ) : null
+}

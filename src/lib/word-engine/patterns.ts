@@ -9,6 +9,8 @@ export const PATTERN_KINDS = ['starting-with', 'ending-in', 'containing'] as con
 export type PatternKind = (typeof PATTERN_KINDS)[number];
 
 export const MIN_PATTERN_WORDS = 10;
+export const TRUNCATED_LIST_THRESHOLD = 2000;
+export const INITIAL_HTML_WORD_LIMIT = 1000;
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
@@ -92,6 +94,9 @@ export interface PatternPageData {
   totalInLength: number;
   pctOfLength: string;
   topCommonWords: string[];
+  isTruncatedList: boolean;
+  initialHtmlWordCount: number;
+  initialSecondLetterGroups: SecondLetterGroup[];
   secondLetterGroups: SecondLetterGroup[];
   azGrid: AzNavItem[];
   relatedPatterns: RelatedPatternLink[];
@@ -160,6 +165,35 @@ interface RawMatch {
   matchedIndices: number[];
 }
 
+function groupWordsBySecondLetter(
+  words: string[],
+  commonRankByWord: Map<string, number>,
+  fallbackLetter: string
+): SecondLetterGroup[] {
+  const bySecond = new Map<string, string[]>();
+  for (const w of words) {
+    const second = w[1] ?? fallbackLetter;
+    let group = bySecond.get(second);
+    if (!group) {
+      group = [];
+      bySecond.set(second, group);
+    }
+    group.push(w);
+  }
+  return Array.from(bySecond.keys())
+    .sort()
+    .map((sec) => {
+      const list = bySecond.get(sec)!.slice().sort();
+      return {
+        letter: sec,
+        words: list.map((word) => ({
+          word,
+          commonPos: commonRankByWord.get(word) ?? null,
+        })),
+      };
+    });
+}
+
 function buildPatternPage(raw: RawMatch, lookup: Map<string, RawMatch>): PatternPageData {
   const { length, kind, letter, bucket, matchedIndices } = raw;
   const meta = KIND_META[kind];
@@ -183,7 +217,7 @@ function buildPatternPage(raw: RawMatch, lookup: Map<string, RawMatch>): Pattern
 
   const topCommonWords = matchedWords.slice(0, Math.min(12, matchedWords.length));
 
-  // Group all matched words alphabetically by second letter (index 1).
+  // Track first/last/second distributions across ALL matched words for FAQs & stats.
   const bySecond = new Map<string, string[]>();
   const byFirst = new Map<string, number>();
   const byLast = new Map<string, number>();
@@ -203,18 +237,14 @@ function buildPatternPage(raw: RawMatch, lookup: Map<string, RawMatch>): Pattern
     byLast.set(last, (byLast.get(last) ?? 0) + 1);
   }
 
-  const secondLetterGroups: SecondLetterGroup[] = Array.from(bySecond.keys())
-    .sort()
-    .map((sec) => {
-      const list = bySecond.get(sec)!.slice().sort();
-      return {
-        letter: sec,
-        words: list.map((word) => ({
-          word,
-          commonPos: commonRankByWord.get(word) ?? null,
-        })),
-      };
-    });
+  const secondLetterGroups = groupWordsBySecondLetter(matchedWords, commonRankByWord, letter);
+  const isTruncatedList = totalWords > TRUNCATED_LIST_THRESHOLD;
+  const initialHtmlWordCount = isTruncatedList
+    ? Math.min(INITIAL_HTML_WORD_LIMIT, totalWords)
+    : totalWords;
+  const initialSecondLetterGroups = isTruncatedList
+    ? groupWordsBySecondLetter(matchedWords.slice(0, initialHtmlWordCount), commonRankByWord, letter)
+    : secondLetterGroups;
 
   // Compute statistics for dynamic, unique FAQs and meta descriptions.
   const secondRanking = Array.from(bySecond.entries())
@@ -239,14 +269,14 @@ function buildPatternPage(raw: RawMatch, lookup: Map<string, RawMatch>): Pattern
   const url = makePatternUrl(length, kind, letter);
   const countFmt = totalWords.toLocaleString('en-US');
 
-  const title = `${length}-Letter Words ${meta.phraseTitle} ${letter} (${countFmt} Words) | LetterLens`;
+  const title = `${length}-Letter Words ${meta.phraseTitle} ${letter} (${countFmt} Words) | LetterLoupe`;
   const leadSentence = `There are ${countFmt} ${lengthWord}-letter words ${meta.phraseLower} ${letter}.`;
   const contextSentence = `They represent ${pctOfLength}% of all ${totalInLength.toLocaleString('en-US')} ${length}-letter words in ENABLE, with common options such as ${formatList(topCommonWords.slice(0, 5))}.`;
   const description = `All ${countFmt} ${length}-letter words ${meta.phraseLower} ${letter} (${pctOfLength}% of ${length}-letter words). Common examples: ${topCommonWords.slice(0, 3).join(', ')}.`;
 
   let boundaryFact: string;
   if (kind === 'starting-with') {
-    boundaryFact = `Most of these words end in ${topLast.letter} (${topLast.count.toLocaleString('en-US')} words).`;
+    boundaryFact = `The most common last letter is ${topLast.letter} (${topLast.count.toLocaleString('en-US')} words).`;
   } else if (kind === 'ending-in') {
     boundaryFact = `The most common starting letter in this group is ${topFirst.letter} (${topFirst.count.toLocaleString('en-US')} words).`;
   } else {
@@ -319,6 +349,9 @@ function buildPatternPage(raw: RawMatch, lookup: Map<string, RawMatch>): Pattern
     totalInLength,
     pctOfLength,
     topCommonWords,
+    isTruncatedList,
+    initialHtmlWordCount,
+    initialSecondLetterGroups,
     secondLetterGroups,
     azGrid,
     relatedPatterns,
@@ -399,7 +432,7 @@ export function getAllPatternDataset(
         length,
         lengthWord,
         url: `/words/${length}-letter/`,
-        title: `${length}-Letter Word Lists A–Z (${totalInLength.toLocaleString('en-US')} Words) | LetterLens`,
+        title: `${length}-Letter Word Lists A–Z (${totalInLength.toLocaleString('en-US')} Words) | LetterLoupe`,
         description: `Browse ${pageCount} organized ${length}-letter word lists by starting letter, ending letter, and contained letter from ${totalInLength.toLocaleString('en-US')} ENABLE words.`,
         h1: `${length}-letter word lists`,
         totalInLength,

@@ -1,4 +1,4 @@
-LetterLens Word Frequency Rank Data — Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+LetterLoupe Word Frequency Rank Data — Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
 
 1. Word List (words/{length}.txt word entries):
    Derived from ENABLE (Enhanced North American Benchmark Lexicon), which is in the public domain.

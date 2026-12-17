@@ -1,5 +1,6 @@
 import type {
   BreadcrumbList,
+  ContactPage,
   FAQPage,
   Graph,
   Organization,
@@ -8,9 +9,9 @@ import type {
   WebPage,
   WebSite,
 } from 'schema-dts';
+import { buildAbsoluteUrl, SITE, SITE_NAME } from '../site';
 
-export const SITE_URL = 'https://letterlens.netlify.app';
-export const SITE_NAME = 'LetterLens';
+export { buildAbsoluteUrl, SITE, SITE as SITE_URL, SITE_NAME };
 
 export interface BreadcrumbItem {
   name: string;
@@ -26,47 +27,41 @@ export interface PageSchemaOptions {
   canonicalUrl: string;
   title: string;
   description: string;
-  pageKind?: 'tool' | 'webpage';
+  pageKind?: 'tool' | 'webpage' | 'contact';
   toolName?: string;
   breadcrumbs?: BreadcrumbItem[];
   faqs?: FaqEntry[];
 }
 
-export function buildAbsoluteUrl(pathname: string): string {
-  const normalized = pathname.startsWith('/') ? pathname : `/${pathname}`;
-  return new URL(normalized, SITE_URL).href;
-}
-
 export function buildPageJsonLd(opts: PageSchemaOptions): Graph {
   const orgNode: Organization = {
     '@type': 'Organization',
-    '@id': `${SITE_URL}/#organization`,
+    '@id': `${SITE}/#organization`,
     name: SITE_NAME,
-    url: `${SITE_URL}/`,
+    url: `${SITE}/`,
     logo: {
       '@type': 'ImageObject',
-      url: `${SITE_URL}/icons/icon-512.png`,
+      url: buildAbsoluteUrl('/icons/icon-512.png'),
       width: '512',
       height: '512',
     },
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer support',
-      email: 'hello@letterlens.app',
-      url: `${SITE_URL}/contact/`,
+      url: buildAbsoluteUrl('/contact/'),
     },
   };
 
   const websiteNode: WebSite = {
     '@type': 'WebSite',
-    '@id': `${SITE_URL}/#website`,
+    '@id': `${SITE}/#website`,
     name: SITE_NAME,
-    url: `${SITE_URL}/`,
+    url: `${SITE}/`,
     description:
       'Free, phone-first English word helper and letter unscrambler powered by the public-domain ENABLE word list.',
     inLanguage: 'en-US',
     publisher: {
-      '@id': `${SITE_URL}/#organization`,
+      '@id': `${SITE}/#organization`,
     },
   };
 
@@ -90,10 +85,23 @@ export function buildPageJsonLd(opts: PageSchemaOptions): Graph {
         priceCurrency: 'USD',
       },
       publisher: {
-        '@id': `${SITE_URL}/#organization`,
+        '@id': `${SITE}/#organization`,
       },
     };
     graphNodes.push(appNode);
+  } else if (opts.pageKind === 'contact') {
+    const contactNode: ContactPage = {
+      '@type': 'ContactPage',
+      '@id': `${opts.canonicalUrl}#webpage`,
+      url: opts.canonicalUrl,
+      name: opts.title,
+      description: opts.description,
+      inLanguage: 'en-US',
+      isPartOf: {
+        '@id': `${SITE}/#website`,
+      },
+    };
+    graphNodes.push(contactNode);
   } else {
     const pageNode: WebPage = {
       '@type': 'WebPage',
@@ -103,7 +111,7 @@ export function buildPageJsonLd(opts: PageSchemaOptions): Graph {
       description: opts.description,
       inLanguage: 'en-US',
       isPartOf: {
-        '@id': `${SITE_URL}/#website`,
+        '@id': `${SITE}/#website`,
       },
     };
     graphNodes.push(pageNode);

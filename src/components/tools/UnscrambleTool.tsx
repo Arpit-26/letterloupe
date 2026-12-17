@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Fragment, Suspense, useEffect, useRef, useState } from 'react';
 import { getWordEngine } from '../../lib/word-engine/client';
 import { sanitizeRackInput } from '../../lib/word-engine/parse';
 import type { SortOrder, UnscrambleResult } from '../../lib/word-engine/types';
@@ -294,62 +294,66 @@ export default function UnscrambleTool({
                       const hasMore = group.words.length > visibleWords.length;
 
                       return (
-                        <section
-                          key={group.length}
-                          id={`len-${group.length}`}
-                          className="flex flex-col gap-gutter-md scroll-mt-32 md:scroll-mt-16"
-                        >
-                          <div className="flex flex-col gap-gutter-xs">
-                            <div className="flex items-baseline justify-between gap-gutter-sm">
-                              <h3 className="font-headline text-headline-sm text-on-surface">
-                                {group.length}-letter words
-                              </h3>
-                              <span className="font-label text-label-sm text-on-surface-variant tabular-nums">
-                                {group.words.length} {group.words.length === 1 ? 'word' : 'words'}
-                              </span>
+                        <Fragment key={group.length}>
+                          <section
+                            id={`len-${group.length}`}
+                            className="flex flex-col gap-gutter-md scroll-mt-32 md:scroll-mt-16"
+                          >
+                            <div className="flex flex-col gap-gutter-xs">
+                              <div className="flex items-baseline justify-between gap-gutter-sm">
+                                <h3 className="font-headline text-headline-sm text-on-surface">
+                                  {group.length}-letter words
+                                </h3>
+                                <span className="font-label text-label-sm text-on-surface-variant tabular-nums">
+                                  {group.words.length} {group.words.length === 1 ? 'word' : 'words'}
+                                </span>
+                              </div>
+                              {group.length === result.input.length ? (
+                                <p className="font-body text-body-sm text-on-surface-variant">
+                                  Uses all {result.input.length} tiles
+                                </p>
+                              ) : null}
                             </div>
-                            {group.length === result.input.length ? (
-                              <p className="font-body text-body-sm text-on-surface-variant">
-                                Uses all {result.input.length} tiles
-                              </p>
-                            ) : null}
-                          </div>
 
-                          <Suspense
-                            fallback={
-                              <PlainWordGrid
+                            <Suspense
+                              fallback={
+                                <PlainWordGrid
+                                  words={visibleWords}
+                                  onCopy={copyWord}
+                                  useTileStrip={group.length >= 7}
+                                />
+                              }
+                            >
+                              <LazyWordGrid
                                 words={visibleWords}
                                 onCopy={copyWord}
                                 useTileStrip={group.length >= 7}
                               />
-                            }
-                          >
-                            <LazyWordGrid
-                              words={visibleWords}
-                              onCopy={copyWord}
-                              useTileStrip={group.length >= 7}
-                            />
-                          </Suspense>
+                            </Suspense>
 
-                          {hasMore ? (
-                            <button
-                              type="button"
-                              onClick={() => toggleGroupExpand(group.length)}
-                              className="w-full min-h-12 px-gutter-lg rounded-full bg-surface border border-outline hover:border-primary font-label text-label-md text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
-                            >
-                              Show all {group.words.length} ({group.length}-letter)
-                            </button>
+                            {hasMore ? (
+                              <button
+                                type="button"
+                                onClick={() => toggleGroupExpand(group.length)}
+                                className="w-full min-h-12 px-gutter-lg rounded-full bg-surface border border-outline hover:border-primary font-label text-label-md text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                              >
+                                Show all {group.words.length} ({group.length}-letter)
+                              </button>
+                            ) : null}
+                          </section>
+                          {group.length === 6 || group.length === 4 ? (
+                            <AdSlot
+                              variant="mobile"
+                              slot={group.length === 6 ? 'unscramble-after-6' : 'unscramble-after-4'}
+                            />
                           ) : null}
-                        </section>
+                        </Fragment>
                       );
                     })}
                   </div>
-
-                  {/* Mobile Reserved Ad Slot strictly below all results */}
-                  <AdSlot variant="mobile" className="mt-gutter-md" />
                 </div>
 
-                {/* Desktop Sidebar with Length Summary + Reserved 300x250 Ad */}
+                {/* Desktop Sidebar with Length Summary + Reserved 300x600 Ad */}
                 <aside className="hidden lg:flex lg:col-span-4 flex-col gap-gutter-lg sticky top-gutter-xl min-w-0">
                   <div className="rounded-card bg-surface-container-low border border-outline p-gutter-lg flex flex-col gap-gutter-sm">
                     <h3 className="font-headline text-headline-sm text-on-surface">By word length</h3>
@@ -366,7 +370,7 @@ export default function UnscrambleTool({
                       ))}
                     </div>
                   </div>
-                  <AdSlot variant="desktop-sidebar" />
+                  <AdSlot variant="desktop-tall" slot="unscramble-results-sidebar" />
                 </aside>
               </div>
             )

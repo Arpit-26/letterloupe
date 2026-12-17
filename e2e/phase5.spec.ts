@@ -58,4 +58,26 @@ test.describe('Phase 5 pattern pages (programmatic SEO)', () => {
     await page.goto('/words/5-letter/');
     await expect(page.locator('h1')).toHaveText('5-letter word lists');
   });
+
+  test('renders 1,000 most common words first on lists over 2,000 words and expands on click', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/words/8-letter/containing-e/');
+
+    await expect(page.locator('h1')).toHaveText('8-letter words containing E');
+    await expect(page.locator('[data-az-view] button')).toHaveCount(1000);
+
+    const loadAllBtn = page.locator('[data-load-all-words]');
+    await expect(loadAllBtn).toBeVisible();
+    await expect(loadAllBtn).toContainText(/Show all [\d,]+ words/);
+    await loadAllBtn.click();
+
+    await expect(loadAllBtn).toHaveCount(0);
+    const totalCount = await page.locator('[data-az-view] button').count();
+    expect(totalCount).toBeGreaterThan(2000);
+    await expect(page.locator('[data-match-count]')).toContainText(
+      `Showing ${totalCount.toLocaleString('en-US')} of ${totalCount.toLocaleString('en-US')}`
+    );
+  });
 });

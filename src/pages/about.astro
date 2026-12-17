@@ -5,17 +5,17 @@ import type { FaqEntry } from '../lib/seo/schema';
 
 const aboutFaqs: FaqEntry[] = [
   {
-    question: 'What word list does LetterLens use?',
+    question: 'What word list does LetterLoupe use?',
     answer:
-      'LetterLens checks every lookup against the public-domain ENABLE (Enhanced North American Benchmark Lexicon) list containing 172,823 English words ranging from 2 to 28 letters.',
+      'LetterLoupe checks every lookup against the public-domain ENABLE (Enhanced North American Benchmark Lexicon) list containing 172,823 English words ranging from 2 to 28 letters.',
   },
   {
-    question: 'How does LetterLens order words from most common to rare?',
+    question: 'How does LetterLoupe order words from most common to rare?',
     answer:
       'Common-first rankings are computed at build time using the open-source wordfreq package (v3.1.1, Exquisite Corpus data licensed under CC BY-SA 4.0). Words that appear frequently in everyday English sit at the top of each length group, followed by valid lesser-known words sorted A–Z.',
   },
   {
-    question: 'Does LetterLens work offline without sending my letters to a server?',
+    question: 'Does LetterLoupe work offline without sending my letters to a server?',
     answer:
       'Yes. Word matching runs locally inside your browser using a background Web Worker, and cached word files allow all tools to continue working offline once installed or visited.',
   },
@@ -23,8 +23,8 @@ const aboutFaqs: FaqEntry[] = [
 ---
 
 <BaseLayout
-  title="About LetterLens — Dictionary Data & Attribution"
-  description="Learn how LetterLens matches 172,823 English words locally in your browser and credits ENABLE and wordfreq (CC BY-SA 4.0)."
+  title="About LetterLoupe — Dictionary Data & Attribution"
+  description="Learn how LetterLoupe matches 172,823 English words locally in your browser and credits ENABLE and wordfreq (CC BY-SA 4.0)."
   activeTab="more"
   ogType="info"
   breadcrumbs={[
@@ -44,17 +44,20 @@ const aboutFaqs: FaqEntry[] = [
 
     <header class="flex flex-col gap-gutter-sm">
       <h1 class="font-headline text-display-lg-mobile md:text-headline-lg text-on-surface text-balance">
-        About LetterLens
+        About LetterLoupe
       </h1>
       <p class="font-body text-body-lg text-on-surface-variant text-pretty">
-        LetterLens is a free, phone-first English word helper designed for instant lookups. Every word match happens locally in your browser using public-domain and openly licensed word data.
+        LetterLoupe is a free, phone-first English word helper designed for instant lookups. Every word match happens locally in your browser using public-domain and openly licensed word data.
       </p>
     </header>
 
     <section class="rounded-card bg-surface-container-low border border-outline p-gutter-lg flex flex-col gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-on-surface">Public-domain word list (ENABLE)</h2>
       <p class="font-body text-body-md text-on-surface-variant text-pretty">
-        LetterLens builds all tools and 444 pattern pages directly from the public-domain ENABLE (Enhanced North American Benchmark Lexicon) list of 172,823 English words. LetterLens is an independent utility and is not affiliated with any commercial word game or publisher.
+        LetterLoupe builds all tools and 444 pattern pages directly from the public-domain ENABLE (Enhanced North American Benchmark Lexicon) list of 172,823 English words. LetterLoupe is an independent utility and is not affiliated with any commercial word game or publisher. Explore the full length breakdown, starting/ending letter distributions, 5-letter letter share, and Q-without-U words on the{' '}
+        <a href="/word-stats/" class="text-primary underline hover:opacity-85">
+          ENABLE word stats page
+        </a>.
       </p>
     </section>
 
@@ -83,7 +86,7 @@ const aboutFaqs: FaqEntry[] = [
         </a>.
       </p>
       <p class="font-body text-body-md text-on-surface-variant text-pretty">
-        In accordance with CC BY-SA 4.0 ShareAlike terms, LetterLens publishes the generated frequency rank file and full source attribution openly:
+        In accordance with CC BY-SA 4.0 ShareAlike terms, LetterLoupe publishes the generated frequency rank file and full source attribution openly:
       </p>
       <div class="flex flex-wrap gap-gutter-sm">
         <a

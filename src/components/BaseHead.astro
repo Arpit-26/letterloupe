@@ -1,22 +1,23 @@
 ---
 import { pwaInfo } from 'virtual:pwa-info';
-import { ClientRouter } from 'astro:transitions';
 import {
   buildPageJsonLd,
   serializeJsonLd,
-  SITE_NAME,
-  SITE_URL,
   type BreadcrumbItem,
   type FaqEntry,
 } from '../lib/seo/schema';
+import { buildAbsoluteUrl, SITE_NAME } from '../lib/site';
+import { getAdSenseClient, isAdsEnabled } from '../lib/ads';
 import type { OgProfileKey } from '../pages/og/[type].png';
+import unboundedWoff2 from '@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2?url';
+import lexendWoff2 from '@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2?url';
 
 export interface BaseHeadProps {
   title: string;
   description: string;
   ogType?: OgProfileKey;
   noindex?: boolean;
-  pageKind?: 'tool' | 'webpage';
+  pageKind?: 'tool' | 'webpage' | 'contact';
   toolName?: string;
   breadcrumbs?: BreadcrumbItem[];
   faqs?: FaqEntry[];
@@ -38,8 +39,10 @@ const canonicalPath =
   rawPath === '/' || rawPath.endsWith('/') || /\.[a-z0-9]+$/i.test(rawPath)
     ? rawPath
     : `${rawPath}/`;
-const canonicalUrl = new URL(canonicalPath, Astro.site ?? SITE_URL).href;
-const ogImageUrl = new URL(`/og/${ogType}.png`, Astro.site ?? SITE_URL).href;
+const canonicalUrl = buildAbsoluteUrl(canonicalPath);
+const ogImageUrl = buildAbsoluteUrl(`/og/${ogType}.png`);
+const adsEnabled = isAdsEnabled();
+const adClient = getAdSenseClient();
 
 const jsonLd = buildPageJsonLd({
   canonicalUrl,
@@ -63,6 +66,8 @@ const jsonLd = buildPageJsonLd({
 <link rel="canonical" href={canonicalUrl} />
 
 <meta name="theme-color" content="#3346E8" />
+<link rel="preload" href={unboundedWoff2} as="font" type="font/woff2" crossorigin="anonymous" />
+<link rel="preload" href={lexendWoff2} as="font" type="font/woff2" crossorigin="anonymous" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
 <link rel="apple-touch-icon" href="/icons/icon-192.png" />
@@ -90,7 +95,13 @@ const jsonLd = buildPageJsonLd({
 <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
 
 {pwaInfo && <Fragment set:html={pwaInfo.webManifest.linkTag} />}
-{!Astro.url.pathname.startsWith('/words/') && <ClientRouter />}
+{adsEnabled && adClient && (
+  <script
+    async
+    src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(adClient)}`}
+    crossorigin="anonymous"
+  ></script>
+)}
 <script is:inline>
   (function () {
     function applyTheme() {
@@ -104,7 +115,6 @@ const jsonLd = buildPageJsonLd({
       } catch (e) {}
     }
     applyTheme();
-    document.addEventListener('astro:after-swap', applyTheme);
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
       window.__llInstallPrompt = e;

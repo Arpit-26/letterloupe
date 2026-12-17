@@ -1,15 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FiveLetterTool from '../components/tools/FiveLetterTool';
+import ToolGuideSection from '../components/ToolGuideSection.astro';
+import ReportProblemLink from '../components/ReportProblemLink.astro';
+import { getToolGuides } from '../lib/word-engine/tool-guides';
+
+const guides = await getToolGuides();
+const guide = guides['five-letter'];
 ---
 
 <BaseLayout
-  title="5-Letter Word Helper | LetterLens"
+  title="5-Letter Word Helper | LetterLoupe"
   description="Filter 5-letter English words using green, amber, and grey tile clues."
   activeTab="five-letter"
   ogType="five-letter"
   pageKind="tool"
-  toolName="LetterLens 5-Letter Word Helper"
+  toolName="LetterLoupe 5-Letter Word Helper"
+  faqs={guide.faqs}
 >
   <div class="max-w-5xl mx-auto flex flex-col gap-gutter-xl pb-gutter-xl">
     <header class="flex flex-col gap-gutter-xs">
@@ -20,5 +27,9 @@ import FiveLetterTool from '../components/tools/FiveLetterTool';
     </header>
 
     <FiveLetterTool client:load />
+
+    <ToolGuideSection guide={guide} />
+
+    <ReportProblemLink />
   </div>
 </BaseLayout>

@@ -1,6 +1,6 @@
 {
-  "name": "LetterLens",
-  "short_name": "LetterLens",
+  "name": "LetterLoupe",
+  "short_name": "LetterLoupe",
   "description": "Free, phone-first word helper app. Type the letters you have and see every word they make.",
   "start_url": "/",
   "scope": "/",

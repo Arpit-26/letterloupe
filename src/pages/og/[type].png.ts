@@ -1,9 +1,24 @@
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { generateOpenGraphImage } from 'astro-og-canvas';
 
+const ROOT_PACKAGE_JSON = path.resolve(process.cwd(), 'package.json');
+const pkgRequire = createRequire(
+  fs.existsSync(ROOT_PACKAGE_JSON) ? ROOT_PACKAGE_JSON : import.meta.url
+);
+const UNBOUNDED_FONT = pkgRequire.resolve(
+  '@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2'
+);
+const LEXEND_FONT = pkgRequire.resolve(
+  '@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2'
+);
+const LOGO_PATH = path.resolve(process.cwd(), 'brand', 'icon-192.png');
+
 export const OG_PROFILES = {
   home: {
-    title: 'LetterLens — Word Finder & Unscrambler',
+    title: 'LetterLoupe — Word Finder & Unscrambler',
     description: 'Type the letters you have and see every English word they make, common first and longest first.',
     bgGradient: [
       [241, 240, 255],
@@ -12,7 +27,7 @@ export const OG_PROFILES = {
     borderColor: [51, 70, 232] as [number, number, number],
   },
   'five-letter': {
-    title: '5-Letter Word Helper | LetterLens',
+    title: '5-Letter Word Helper | LetterLoupe',
     description: 'Filter 5-letter English words cleanly using green, amber, and grey tile position clues.',
     bgGradient: [
       [241, 240, 255],
@@ -21,7 +36,7 @@ export const OG_PROFILES = {
     borderColor: [31, 122, 72] as [number, number, number],
   },
   finder: {
-    title: 'Word Finder & Pattern Search | LetterLens',
+    title: 'Word Finder & Pattern Search | LetterLoupe',
     description: 'Search English words by starting letter, ending letter, contained letters, length, or wildcard slots.',
     bgGradient: [
       [241, 240, 255],
@@ -30,7 +45,7 @@ export const OG_PROFILES = {
     borderColor: [51, 70, 232] as [number, number, number],
   },
   anagram: {
-    title: 'Anagram Solver | LetterLens',
+    title: 'Anagram Solver | LetterLoupe',
     description: 'Find every exact-length anagram from up to 15 letters and up to two ? blank tiles.',
     bgGradient: [
       [241, 240, 255],
@@ -39,7 +54,7 @@ export const OG_PROFILES = {
     borderColor: [255, 122, 47] as [number, number, number],
   },
   'word-checker': {
-    title: 'Word Checker — ENABLE Dictionary | LetterLens',
+    title: 'Word Checker — ENABLE Dictionary | LetterLoupe',
     description: 'Verify instantly whether an English word appears in the public-domain ENABLE list.',
     bgGradient: [
       [241, 240, 255],
@@ -48,7 +63,7 @@ export const OG_PROFILES = {
     borderColor: [31, 122, 72] as [number, number, number],
   },
   pattern: {
-    title: 'English Word Lists (3–8 Letters) | LetterLens',
+    title: 'English Word Lists (3–8 Letters) | LetterLoupe',
     description: 'Browse curated A–Z word lists by length, starting letter, ending letter, and contained letter.',
     bgGradient: [
       [241, 240, 255],
@@ -57,8 +72,8 @@ export const OG_PROFILES = {
     borderColor: [51, 70, 232] as [number, number, number],
   },
   more: {
-    title: 'Install LetterLens & Switch Appearance',
-    description: 'Add LetterLens to your home screen for instant offline word lookups and pick System, Light, or Dark mode.',
+    title: 'Install LetterLoupe & Switch Appearance',
+    description: 'Add LetterLoupe to your home screen for instant offline word lookups and pick System, Light, or Dark mode.',
     bgGradient: [
       [241, 240, 255],
       [255, 255, 255],
@@ -66,8 +81,8 @@ export const OG_PROFILES = {
     borderColor: [51, 70, 232] as [number, number, number],
   },
   info: {
-    title: 'About LetterLens — Open Word Data & Policy',
-    description: 'Learn how LetterLens works offline using public-domain ENABLE words and CC BY-SA 4.0 wordfreq rankings.',
+    title: 'About LetterLoupe — Open Word Data & Policy',
+    description: 'Learn how LetterLoupe works offline using public-domain ENABLE words and CC BY-SA 4.0 wordfreq rankings.',
     bgGradient: [
       [241, 240, 255],
       [255, 255, 255],
@@ -89,6 +104,7 @@ export const GET: APIRoute = async ({ params }) => {
   const profile = OG_PROFILES[key] ?? OG_PROFILES.home;
 
   const pngBuffer = await generateOpenGraphImage({
+    cacheDir: false,
     title: profile.title,
     description: profile.description,
     bgGradient: profile.bgGradient,
@@ -99,13 +115,10 @@ export const GET: APIRoute = async ({ params }) => {
     },
     padding: 72,
     logo: {
-      path: './brand/icon-192.png',
+      path: LOGO_PATH,
       size: [96, 96],
     },
-    fonts: [
-      './node_modules/@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2',
-      './node_modules/@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2',
-    ],
+    fonts: [UNBOUNDED_FONT, LEXEND_FONT],
     font: {
       title: {
         families: ['Unbounded'],

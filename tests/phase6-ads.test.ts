@@ -1,0 +1,59 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { buildAdsTxtLine, extractPublisherId } from '../src/lib/ads';
+
+const DIST_DIR = path.resolve(process.cwd(), 'dist');
+
+describe('Phase 6 AdSense helper, gated rendering, ads.txt, and no-ad pages', () => {
+  it('formats publisher ID and ads.txt cleanly', () => {
+    expect(extractPublisherId('ca-pub-1234567890123456')).toBe('pub-1234567890123456');
+    expect(extractPublisherId('pub-9876543210987654')).toBe('pub-9876543210987654');
+    expect(buildAdsTxtLine('ca-pub-1234567890123456')).toBe(
+      'google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n'
+    );
+    expect(buildAdsTxtLine('')).toBe('');
+  });
+
+  it('never renders ad boxes, labels, or AdSense script when PUBLIC_ADS_ENABLED is unset', () => {
+    if (process.env.PUBLIC_ADS_ENABLED === 'true') return;
+
+    const checkedPages = [
+      'index.html',
+      'five-letter/index.html',
+      'finder/index.html',
+      'anagram/index.html',
+      'word-checker/index.html',
+      'words/index.html',
+      'words/5-letter/starting-with-a/index.html',
+      'words/8-letter/containing-e/index.html',
+      'about/index.html',
+      'contact/index.html',
+      'privacy/index.html',
+      'terms/index.html',
+      'more/index.html',
+      'word-stats/index.html',
+    ];
+
+    for (const rel of checkedPages) {
+      const html = fs.readFileSync(path.join(DIST_DIR, rel), 'utf8');
+      expect(html, `${rel} contains adsbygoogle`).not.toContain('adsbygoogle');
+      expect(html, `${rel} contains Advertisements`).not.toContain('Advertisements');
+    }
+    expect(fs.existsSync(path.join(DIST_DIR, 'ads.txt'))).toBe(false);
+  });
+
+  it('never renders ad slots on About, Contact, Privacy, Terms, or More even with ads enabled', () => {
+    for (const rel of [
+      'about/index.html',
+      'contact/index.html',
+      'privacy/index.html',
+      'terms/index.html',
+      'more/index.html',
+    ]) {
+      const html = fs.readFileSync(path.join(DIST_DIR, rel), 'utf8');
+      expect(html, `${rel} should never include ad wrapper`).not.toContain('data-ad-wrapper=');
+      expect(html, `${rel} should never include ins.adsbygoogle`).not.toContain('class="adsbygoogle"');
+    }
+  });
+});

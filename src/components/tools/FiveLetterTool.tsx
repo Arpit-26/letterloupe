@@ -489,13 +489,16 @@ export default function FiveLetterTool() {
             <p className="font-body text-body-md text-on-surface-variant">Filtering 5-letter words…</p>
           )}
 
-          {/* Desktop Sidebar Ad (300x250) strictly below results/controls */}
-          <AdSlot variant="desktop-sidebar" />
+          {/* Mobile Ad strictly below answers card (never between grid and keyboard) */}
+          <AdSlot variant="mobile" slot="five-letter-below-answers" />
+
+          {/* Desktop Sidebar Ad (300x250 idle, 300x600 on results) strictly below answers */}
+          <AdSlot
+            variant={result ? 'desktop-tall' : 'desktop-sidebar'}
+            slot="five-letter-sidebar"
+          />
         </section>
       </div>
-
-      {/* Mobile Ad Slot (320x100) strictly below results */}
-      {completedRows.length > 0 ? <AdSlot variant="mobile" /> : null}
 
       <Toast message={copiedWord ? `Copied ${copiedWord}` : null} />
     </div>

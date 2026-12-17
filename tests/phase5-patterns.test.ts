@@ -53,7 +53,7 @@ describe('Phase 5 pattern dataset', () => {
     expect(page).toBeDefined();
     expect(page?.totalWords).toBe(497);
     expect(page?.h1).toBe('5-letter words starting with A');
-    expect(page?.title).toBe('5-Letter Words Starting With A (497 Words) | LetterLens');
+    expect(page?.title).toBe('5-Letter Words Starting With A (497 Words) | LetterLoupe');
     expect(page?.leadSentence).toBe('There are 497 five-letter words starting with A.');
     expect(page?.finderHref).toBe('/finder/?length=5&starts=A');
   });

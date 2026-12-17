@@ -36,16 +36,9 @@ test.describe('Phase 3 tools UI at 390x844', () => {
     const clipboardText = await page.evaluate(() => navigator.clipboard.readText());
     expect(clipboardText).toBe('ANESTRI');
 
-    // Verify ad slot (320x100 on mobile) is strictly below the results section
-    const adSlot = page.locator('aside[aria-label="Advertisements"]').first();
-    await expect(adSlot).toBeVisible();
-    const adBox = await adSlot.boundingBox();
-    const inputBox = await input.boundingBox();
-    const lastResultBox = await page.locator('#len-3').boundingBox();
-    expect(adBox?.width).toBe(320);
-    expect(adBox?.height).toBe(100);
-    expect(adBox!.y).toBeGreaterThan(inputBox!.y);
-    expect(adBox!.y).toBeGreaterThan(lastResultBox!.y);
+    // When PUBLIC_ADS_ENABLED is unset, no "Advertisements" label or ad box renders
+    await expect(page.getByText('Advertisements')).toHaveCount(0);
+    await expect(page.locator('#len-3')).toBeVisible();
 
     await page.screenshot({ path: `${SCRATCH}/phase3-unscramble-390.png`, fullPage: false });
 
@@ -136,10 +129,11 @@ test.describe('Phase 3 tools UI at 390x844', () => {
     await checkerInput.fill('XYZZZ');
     await expect(page.getByRole('heading', { name: 'XYZZZ is not in ENABLE' })).toBeVisible();
 
-    // Offline state when word file fetch fails
-    await page.route('**/words/14.txt', (route) => route.abort());
+    // Offline state when an uncached word file fetch fails
+    await page.context().setOffline(true);
     await checkerInput.fill('SUPERCALIFRAGI');
     await expect(page.getByText('Word list unavailable offline')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+    await page.context().setOffline(false);
   });
 });

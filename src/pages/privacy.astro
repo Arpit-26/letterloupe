@@ -4,8 +4,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
-  title="Privacy Policy | LetterLens"
-  description="Read how LetterLens handles local browser storage, offline caching, and advertising disclosures."
+  title="Privacy Policy | LetterLoupe"
+  description="Read how LetterLoupe handles local browser storage, offline caching, and advertising disclosures."
   activeTab="more"
   ogType="info"
   breadcrumbs={[
@@ -34,30 +34,60 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <section class="flex flex-col gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-on-surface">1. Local word searches</h2>
       <p class="font-body text-body-md text-on-surface-variant text-pretty">
-        All letter unscrambling, 5-letter filtering, anagram lookups, and word checks happen locally on your device inside a browser Web Worker. The letters you type are not sent to LetterLens servers.
+        All letter unscrambling, 5-letter filtering, anagram lookups, and word checks happen locally on your device inside a browser Web Worker. The letters you type are not sent to LetterLoupe servers.
       </p>
     </section>
 
     <section class="flex flex-col gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-on-surface">2. Local storage &amp; offline cache</h2>
       <p class="font-body text-body-md text-on-surface-variant text-pretty">
-        LetterLens stores your selected appearance theme (<code>ll-theme</code>) in browser <code>localStorage</code> and caches public word list assets inside browser Service Worker storage so the app works offline. You can clear this data at any time through your browser settings.
+        LetterLoupe stores your selected appearance theme (<code>ll-theme</code>) in browser <code>localStorage</code> and caches public word list assets inside browser Service Worker storage so the app works offline. You can clear this data at any time through your browser settings.
       </p>
     </section>
 
     <section class="flex flex-col gap-gutter-sm">
-      <h2 class="font-headline text-headline-md text-on-surface">3. Hosting &amp; third-party advertising</h2>
+      <h2 class="font-headline text-headline-md text-on-surface">3. Contact form</h2>
       <p class="font-body text-body-md text-on-surface-variant text-pretty">
-        LetterLens is hosted as a static website on Netlify. Standard server logs (such as IP address and request timestamp) may be processed temporarily by hosting infrastructure for security and delivery. LetterLens reserves clearly labeled ad slots on selected pages; if third-party advertising (such as Google AdSense) is enabled in the future, this policy and appropriate consent notices will describe cookies and personalized-ad opt-out choices before ad scripts load.
+        When you submit the Contact form, it collects your email address, optional name, selected topic, optional page or tool path, optional 1–5 rating, message text, and your browser user agent and screen size. Messages are delivered to our inbox by our third-party form service and are used only to reply to you and improve the site. You can ask for your message to be deleted at any time by submitting a request through the same{' '}
+        <a href="/contact/" class="text-primary underline">
+          Contact form
+        </a>.
       </p>
     </section>
 
     <section class="flex flex-col gap-gutter-sm">
-      <h2 class="font-headline text-headline-md text-on-surface">4. Contact</h2>
+      <h2 class="font-headline text-headline-md text-on-surface">4. Hosting &amp; third-party advertising</h2>
       <p class="font-body text-body-md text-on-surface-variant text-pretty">
-        Questions about this Privacy Policy can be emailed to{' '}
-        <a href="mailto:hello@letterlens.app" class="text-primary underline">
-          hello@letterlens.app
+        LetterLoupe is hosted as a static website on Cloudflare Pages. Standard server logs (such as IP address and request timestamp) may be processed temporarily by hosting infrastructure for security and delivery.
+      </p>
+      <p class="font-body text-body-md text-on-surface-variant text-pretty">
+        Third-party vendors, including Google, use cookies to serve ads based on a visitor&rsquo;s prior visits to this site or other sites. Google&rsquo;s advertising cookies let it and its partners serve ads based on those visits. Visitors can opt out of personalised ads at{' '}
+        <a
+          href="https://adssettings.google.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-primary underline"
+        >
+          https://adssettings.google.com
+        </a>{' '}
+        or{' '}
+        <a
+          href="https://www.aboutads.info"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-primary underline"
+        >
+          https://www.aboutads.info
+        </a>.
+      </p>
+    </section>
+
+    <section class="flex flex-col gap-gutter-sm">
+      <h2 class="font-headline text-headline-md text-on-surface">5. Questions &amp; requests</h2>
+      <p class="font-body text-body-md text-on-surface-variant text-pretty">
+        Questions or deletion requests regarding this Privacy Policy can be submitted through the{' '}
+        <a href="/contact/" class="text-primary underline">
+          LetterLoupe contact page
         </a>.
       </p>
     </section>

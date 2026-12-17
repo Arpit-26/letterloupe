@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ChevronRight, ArrowRight } from '@lucide/astro';
 import { getAllPatternDataset } from '../../lib/word-engine/patterns';
 import StaticAdSlot from '../../components/StaticAdSlot.astro';
+import ReportProblemLink from '../../components/ReportProblemLink.astro';
 
 const dataset = await getAllPatternDataset();
 const popularPatterns = [
@@ -18,7 +19,7 @@ const popularPatterns = [
 ---
 
 <BaseLayout
-  title="Word Lists by Length & Letter (3–8 Letters) | LetterLens"
+  title="Word Lists by Length & Letter (3–8 Letters) | LetterLoupe"
   description={`Browse ${dataset.pages.length} organized English word lists across 3 to 8 letters by starting, ending, and contained letter from the ENABLE list.`}
   activeTab="finder"
   ogType="pattern"
@@ -102,5 +103,7 @@ const popularPatterns = [
     </section>
 
     <StaticAdSlot variant="mobile" />
+
+    <ReportProblemLink />
   </div>
 </BaseLayout>

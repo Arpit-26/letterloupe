@@ -38,9 +38,14 @@ describe('Phase 1 setup: tokens, fonts, brand manifest, and build output', () =>
     expect(woff2Files.some((f) => f.includes('cyrillic') || f.includes('vietnamese'))).toBe(false);
 
     const manifest = JSON.parse(fs.readFileSync(path.join(distDir, 'manifest.webmanifest'), 'utf8'));
-    expect(manifest.name).toBe('LetterLens');
+    expect(manifest.name).toBe('LetterLoupe');
+    expect(manifest.short_name).toBe('LetterLoupe');
     expect(manifest.theme_color).toBe('#3346E8');
     expect(manifest.icons.some((i: { sizes: string; purpose?: string }) => i.sizes === '192x192')).toBe(true);
     expect(manifest.icons.some((i: { sizes: string; purpose?: string }) => i.sizes === '512x512' && i.purpose === 'maskable')).toBe(true);
+
+    const headers = fs.readFileSync(path.join(distDir, '_headers'), 'utf8');
+    expect(headers).toContain('/manifest.webmanifest');
+    expect(headers).toContain('Content-Type: application/manifest+json');
   });
 });

@@ -32,6 +32,7 @@ const inferredTab: NavTab =
       ? 'finder'
       : pathname.startsWith('/more') ||
           pathname.startsWith('/about') ||
+          pathname.startsWith('/word-stats') ||
           pathname.startsWith('/contact') ||
           pathname.startsWith('/privacy') ||
           pathname.startsWith('/terms')
@@ -80,7 +81,7 @@ const navItems: Array<{ id: NavTab; label: string; srSuffix?: string; href: stri
               class="inline-flex items-center gap-2 min-h-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
             >
               <BrandMark size={34} />
-              <span translate="no" class="font-headline text-[19px] leading-[24px] font-semibold text-on-surface tracking-tight">LetterLens</span>
+              <span translate="no" class="font-headline text-[19px] leading-[24px] font-semibold text-on-surface tracking-tight">LetterLoupe</span>
             </a>
             <ThemeToggle class="shrink-0" />
           </div>
@@ -131,7 +132,7 @@ const navItems: Array<{ id: NavTab; label: string; srSuffix?: string; href: stri
           class="inline-flex items-center gap-gutter-sm min-h-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
         >
           <BrandMark size={34} />
-          <span translate="no" class="font-headline text-headline-md text-on-surface tracking-tight">LetterLens</span>
+          <span translate="no" class="font-headline text-headline-md text-on-surface tracking-tight">LetterLoupe</span>
         </a>
         <ThemeToggle />
       </header>
@@ -148,11 +149,14 @@ const navItems: Array<{ id: NavTab; label: string; srSuffix?: string; href: stri
 
         <footer class="max-w-5xl w-full mx-auto mt-gutter-xl pt-gutter-lg pb-gutter-md border-t border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm text-body-sm text-on-surface-variant">
           <p class="text-pretty">
-            LetterLens &middot; Free English word helper using public-domain ENABLE words.
+            LetterLoupe &middot; Free English word helper using public-domain ENABLE words.
           </p>
           <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-gutter-md gap-y-1">
             <a href="/words/" class="min-h-12 inline-flex items-center hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
               Word lists
+            </a>
+            <a href="/word-stats/" class="min-h-12 inline-flex items-center hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+              Word stats
             </a>
             <a href="/about/" class="min-h-12 inline-flex items-center hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
               About

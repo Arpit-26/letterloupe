@@ -1,8 +1,11 @@
 {
-  "name": "letterlens",
+  "name": "letterloupe",
   "type": "module",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
     "dev": "astro dev",
     "build:words": "node scripts/build-words.mjs",

@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import { ChevronRight, Search, RotateCcw } from '@lucide/astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import StaticAdSlot from '../../../components/StaticAdSlot.astro';
+import ReportProblemLink from '../../../components/ReportProblemLink.astro';
 import { getAllPatternDataset, type PatternPageData } from '../../../lib/word-engine/patterns';
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -18,6 +19,23 @@ interface Props {
 }
 
 const { page } = Astro.props;
+const displayedGroups = page.isTruncatedList
+  ? page.initialSecondLetterGroups
+  : page.secondLetterGroups;
+const initialRenderedCount = page.isTruncatedList ? page.initialHtmlWordCount : page.totalWords;
+let midGroupIdx = -1;
+if (page.isTruncatedList && displayedGroups.length > 1) {
+  let acc = 0;
+  const target = Math.floor(initialRenderedCount / 2);
+  for (let i = 0; i < displayedGroups.length - 1; i++) {
+    acc += displayedGroups[i]!.words.length;
+    if (acc >= target) {
+      midGroupIdx = i;
+      break;
+    }
+  }
+  if (midGroupIdx === -1) midGroupIdx = Math.floor(displayedGroups.length / 2);
+}
 const kindLabel =
   page.kind === 'starting-with'
     ? `Starting with ${page.letter}`
@@ -44,6 +62,10 @@ const kindLabel =
     class="max-w-5xl mx-auto flex flex-col gap-gutter-xl pb-gutter-xl"
     data-pattern-page
     data-pattern-total={page.totalWords}
+    data-pattern-length={page.length}
+    data-pattern-kind={page.kind}
+    data-pattern-letter={page.letter}
+    data-pattern-truncated={page.isTruncatedList ? 'true' : 'false'}
   >
     <!-- Breadcrumb -->
     <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-body-sm text-on-surface-variant">
@@ -99,8 +121,10 @@ const kindLabel =
       </div>
     </section>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
-      <div class="lg:col-span-8 flex flex-col gap-gutter-xl min-w-0">
+    <StaticAdSlot variant="mobile" slot="pattern-after-intro" />
+
+    <div class="flex flex-col lg:grid lg:grid-cols-12 gap-gutter-xl items-start">
+      <div class="w-full lg:col-span-8 flex flex-col gap-gutter-xl min-w-0">
         <!-- Filters & Sort Controls -->
         <section
           aria-label="Filter word list"
@@ -131,7 +155,7 @@ const kindLabel =
               class="font-label text-label-md text-on-surface-variant tabular-nums"
               aria-live="polite"
             >
-              Showing {page.totalWords.toLocaleString('en-US')} of {page.totalWords.toLocaleString('en-US')}
+              Showing {initialRenderedCount.toLocaleString('en-US')} of {page.totalWords.toLocaleString('en-US')}
             </span>
           </div>
 
@@ -216,14 +240,14 @@ const kindLabel =
 
         <!-- Second-Letter Jump Chips -->
         {
-          page.secondLetterGroups.length > 1 ? (
+          displayedGroups.length > 1 ? (
             <div
               data-az-jump-bar
               class="sticky top-16 md:top-0 z-20 -mx-gutter-lg px-gutter-lg md:mx-0 md:px-0 py-gutter-sm bg-surface border-b border-outline flex items-center gap-gutter-xs overflow-x-auto"
               role="group"
               aria-label="Jump by second letter"
             >
-              {page.secondLetterGroups.map((grp) => (
+              {displayedGroups.map((grp) => (
                 <a
                   href={`#sec-${grp.letter}`}
                   class="shrink-0 inline-flex items-center gap-1 min-h-12 px-gutter-md rounded-full bg-surface-container-low border border-outline hover:border-primary font-label text-label-sm text-on-surface whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -259,38 +283,61 @@ const kindLabel =
           </button>
         </div>
 
-        <!-- Full Word List Grouped by Second Letter (Static HTML before JS runs) -->
-        <div data-az-view translate="no" class="flex flex-col gap-gutter-xl" data-word-copy-delegate>
-          {
-            page.secondLetterGroups.map((grp) => (
-              <section
-                id={`sec-${grp.letter}`}
-                data-group-letter={grp.letter}
-                class="pattern-word-group flex flex-col gap-gutter-md scroll-mt-32 md:scroll-mt-16"
-              >
-                <div class="flex items-baseline justify-between gap-gutter-sm border-b border-outline pb-gutter-xs">
-                  <h2 class="font-headline text-headline-sm text-on-surface">
-                    Second letter {grp.letter}
-                  </h2>
-                  <span class="font-label text-label-sm text-on-surface-variant tabular-nums" data-group-count>
-                    {grp.words.length.toLocaleString('en-US')} {grp.words.length === 1 ? 'word' : 'words'}
-                  </span>
-                </div>
-                <div class="pattern-word-grid">
-                  {grp.words.map((item) =>
-                    item.commonPos !== null ? (
-                      <button type="button" data-r={item.commonPos}>
-                        {item.word}
-                      </button>
-                    ) : (
-                      <button type="button">{item.word}</button>
-                    )
-                  )}
-                </div>
-              </section>
-            ))
-          }
-        </div>
+        <!-- Word List Grouped by Second Letter (Top 1,000 common on lists > 2,000 words) -->
+        <section aria-label="Words grouped by second letter" class="flex flex-col gap-gutter-xl">
+          <h2 class="sr-only">Words grouped by second letter</h2>
+          <div data-az-view translate="no" class="flex flex-col gap-gutter-xl" data-word-copy-delegate>
+            {
+              displayedGroups.map((grp, grpIdx) => (
+                <>
+                  <section
+                    id={`sec-${grp.letter}`}
+                    data-group-letter={grp.letter}
+                    class="pattern-word-group flex flex-col gap-gutter-md scroll-mt-32 md:scroll-mt-16"
+                    style={`contain-intrinsic-size: auto ${Math.ceil(grp.words.length / 3) * 56 + 64}px;`}
+                  >
+                    <div class="flex items-baseline justify-between gap-gutter-sm border-b border-outline pb-gutter-xs">
+                      <h3 class="font-headline text-headline-sm text-on-surface">
+                        Second letter {grp.letter}
+                      </h3>
+                      <span class="font-label text-label-sm text-on-surface-variant tabular-nums" data-group-count>
+                        {grp.words.length.toLocaleString('en-US')} {grp.words.length === 1 ? 'word' : 'words'}
+                      </span>
+                    </div>
+                    <div class="pattern-word-grid">
+                      {grp.words.map((item) =>
+                        item.commonPos !== null ? (
+                          <button type="button" data-r={item.commonPos}>
+                            {item.word}
+                          </button>
+                        ) : (
+                          <button type="button">{item.word}</button>
+                        )
+                      )}
+                    </div>
+                  </section>
+                  {grpIdx === midGroupIdx ? (
+                    <StaticAdSlot variant="mobile" slot="pattern-mid-list" />
+                  ) : null}
+                </>
+              ))
+            }
+          </div>
+        </section>
+
+        {
+          page.isTruncatedList ? (
+            <button
+              type="button"
+              data-load-all-words
+              class="w-full min-h-12 px-gutter-lg rounded-full bg-surface border border-outline hover:border-primary font-label text-label-md text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+            >
+              Show all {page.totalWords.toLocaleString('en-US')} words
+            </button>
+          ) : null
+        }
+
+        <StaticAdSlot variant="mobile" slot="pattern-after-list" />
 
         <!-- FAQs (Readable in HTML with computed page facts) -->
         <section aria-label="Frequently asked questions" class="flex flex-col gap-gutter-md pt-gutter-md border-t border-outline">
@@ -359,8 +406,6 @@ const kindLabel =
           ) : null
         }
 
-        <!-- Reserved Mobile Ad Slot below results & FAQs -->
-        <StaticAdSlot variant="mobile" />
       </div>
 
       <!-- Desktop Right Sidebar -->
@@ -417,9 +462,11 @@ const kindLabel =
           ) : null
         }
 
-        <StaticAdSlot variant="desktop-sidebar" />
+        <StaticAdSlot variant="desktop-tall" slot="pattern-sidebar" />
       </aside>
     </div>
+
+    <ReportProblemLink />
 
     <div
       data-copy-toast
@@ -436,6 +483,11 @@ const kindLabel =
       root.dataset.bound = 'true';
 
       const total = Number(root.dataset.patternTotal || '0');
+      const patternLen = Number(root.dataset.patternLength || '0');
+      const patternKind = root.dataset.patternKind || 'starting-with';
+      const patternLetter = (root.dataset.patternLetter || '').toUpperCase();
+      let isTruncated = root.dataset.patternTruncated === 'true';
+
       const azView = root.querySelector('[data-az-view]');
       const commonView = root.querySelector('[data-common-view]');
       const commonGrid = root.querySelector('[data-common-grid]');
@@ -445,6 +497,7 @@ const kindLabel =
       const countEl = root.querySelector('[data-match-count]');
       const clearBtn = root.querySelector('[data-filter-clear]');
       const toastEl = root.querySelector('[data-copy-toast]');
+      const loadAllBtn = root.querySelector('[data-load-all-words]') as HTMLButtonElement | null;
       const sortBtns = Array.from(root.querySelectorAll('[data-sort-btn]'));
 
       const startsInput = document.getElementById('pf-starts') as HTMLInputElement | null;
@@ -507,6 +560,129 @@ const kindLabel =
       });
 
       const cleanAlpha = (val: string) => val.toUpperCase().replace(/[^A-Z]/g, '');
+
+      let loadFullPromise: Promise<void> | null = null;
+      const ensureFullListLoaded = async (): Promise<void> => {
+        if (!isTruncated) return;
+        if (loadFullPromise) return loadFullPromise;
+
+        loadFullPromise = (async () => {
+          if (loadAllBtn) {
+            loadAllBtn.disabled = true;
+            loadAllBtn.textContent = 'Loading all words…';
+          }
+          const resp = await fetch(`/words/${patternLen}.txt`);
+          if (!resp.ok) throw new Error('Failed to load full word file');
+          const text = await resp.text();
+          const lines = text.split(/\r?\n/);
+          const grouped = new Map<string, Array<{ word: string; rank: number | null }>>();
+          let pos = 0;
+
+          for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            if (!line) continue;
+            const colon = line.indexOf(':');
+            const word = (colon === -1 ? line : line.slice(0, colon)).trim().toUpperCase();
+            if (!word) continue;
+            const matches =
+              patternKind === 'starting-with'
+                ? word[0] === patternLetter
+                : patternKind === 'ending-in'
+                  ? word[word.length - 1] === patternLetter
+                  : word.includes(patternLetter);
+            if (!matches) continue;
+
+            const rank = colon !== -1 ? pos : null;
+            pos++;
+            const sec = word[1] || patternLetter;
+            let arr = grouped.get(sec);
+            if (!arr) {
+              arr = [];
+              grouped.set(sec, arr);
+            }
+            arr.push({ word, rank });
+          }
+
+          const sortedLetters = Array.from(grouped.keys()).sort();
+          if (azView) {
+            const groupsFrag = document.createDocumentFragment();
+            for (const sec of sortedLetters) {
+              const items = grouped.get(sec)!;
+              items.sort((a, b) => (a.word < b.word ? -1 : a.word > b.word ? 1 : 0));
+
+              const sectionEl = document.createElement('section');
+              sectionEl.id = `sec-${sec}`;
+              sectionEl.dataset.groupLetter = sec;
+              sectionEl.className = 'pattern-word-group flex flex-col gap-gutter-md scroll-mt-32 md:scroll-mt-16';
+              sectionEl.style.containIntrinsicSize = `auto ${Math.ceil(items.length / 3) * 56 + 64}px`;
+
+              const headerEl = document.createElement('div');
+              headerEl.className = 'flex items-baseline justify-between gap-gutter-sm border-b border-outline pb-gutter-xs';
+
+              const headingEl = document.createElement('h3');
+              headingEl.className = 'font-headline text-headline-sm text-on-surface';
+              headingEl.textContent = `Second letter ${sec}`;
+
+              const countSpan = document.createElement('span');
+              countSpan.className = 'font-label text-label-sm text-on-surface-variant tabular-nums';
+              countSpan.setAttribute('data-group-count', '');
+              countSpan.textContent = `${items.length.toLocaleString('en-US')} ${items.length === 1 ? 'word' : 'words'}`;
+
+              headerEl.appendChild(headingEl);
+              headerEl.appendChild(countSpan);
+
+              const gridEl = document.createElement('div');
+              gridEl.className = 'pattern-word-grid';
+              for (const item of items) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = item.word;
+                if (item.rank !== null) btn.dataset.r = String(item.rank);
+                gridEl.appendChild(btn);
+              }
+
+              sectionEl.appendChild(headerEl);
+              sectionEl.appendChild(gridEl);
+              groupsFrag.appendChild(sectionEl);
+            }
+            azView.replaceChildren(groupsFrag);
+          }
+
+          if (jumpBar) {
+            const chipsFrag = document.createDocumentFragment();
+            for (const sec of sortedLetters) {
+              const items = grouped.get(sec)!;
+              const chip = document.createElement('a');
+              chip.href = `#sec-${sec}`;
+              chip.className =
+                'shrink-0 inline-flex items-center gap-1 min-h-12 px-gutter-md rounded-full bg-surface-container-low border border-outline hover:border-primary font-label text-label-sm text-on-surface whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+              const lSpan = document.createElement('span');
+              lSpan.className = 'font-semibold';
+              lSpan.textContent = sec;
+              const cSpan = document.createElement('span');
+              cSpan.className = 'text-on-surface-variant tabular-nums';
+              cSpan.textContent = String(items.length);
+              chip.appendChild(lSpan);
+              chip.appendChild(cSpan);
+              chipsFrag.appendChild(chip);
+            }
+            jumpBar.replaceChildren(chipsFrag);
+          }
+
+          cachedSections = null;
+          isTruncated = false;
+          root.dataset.patternTruncated = 'false';
+          loadAllBtn?.remove();
+        })().catch(() => {
+          loadFullPromise = null;
+          if (loadAllBtn) {
+            loadAllBtn.disabled = false;
+            loadAllBtn.textContent = `Show all ${total.toLocaleString('en-US')} words`;
+          }
+        });
+
+        return loadFullPromise;
+      };
 
       const applyFilters = () => {
         const sVal = startsInput ? cleanAlpha(startsInput.value) : '';
@@ -592,6 +768,10 @@ const kindLabel =
         }
       };
 
+      loadAllBtn?.addEventListener('click', () => {
+        void ensureFullListLoaded().then(() => applyFilters());
+      });
+
       for (const btn of sortBtns) {
         btn.addEventListener('click', () => {
           const next = btn.getAttribute('data-sort-btn') === 'common' ? 'common' : 'az';
@@ -605,7 +785,11 @@ const kindLabel =
             b.classList.toggle('text-on-primary', isSel);
             b.classList.toggle('text-on-surface-variant', !isSel);
           }
-          applyFilters();
+          if (isTruncated) {
+            void ensureFullListLoaded().then(() => applyFilters());
+          } else {
+            applyFilters();
+          }
         });
       }
 
@@ -623,7 +807,13 @@ const kindLabel =
       });
 
       for (const inp of [startsInput, endsInput, containsInput, excludeInput]) {
-        inp?.addEventListener('input', applyFilters);
+        inp?.addEventListener('input', () => {
+          if (isTruncated) {
+            void ensureFullListLoaded().then(() => applyFilters());
+          } else {
+            applyFilters();
+          }
+        });
       }
     }
 

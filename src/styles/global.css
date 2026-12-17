@@ -244,7 +244,7 @@ html[data-theme="dark"] .theme-icon-moon {
   animation-delay: var(--tile-delay, 0ms);
 }
 
-/* Programmatic word list pages: lean DOM styling & offscreen rendering optimization */
+/* Programmatic word list pages: defer offscreen group layout */
 .pattern-word-group {
   content-visibility: auto;
   contain-intrinsic-size: auto 220px;
@@ -253,6 +253,7 @@ html[data-theme="dark"] .theme-icon-moon {
 .pattern-word-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 48px;
   gap: var(--ll-gutter-sm);
 }
 
@@ -263,7 +264,10 @@ html[data-theme="dark"] .theme-icon-moon {
 }
 
 .pattern-word-grid button {
-  min-height: 48px;
+  display: block;
+  width: 100%;
+  height: 48px;
+  line-height: 44px;
   padding: 0 var(--ll-gutter-sm);
   border-radius: var(--ll-radius-tile);
   background-color: var(--ll-surface-container-low);
@@ -272,16 +276,11 @@ html[data-theme="dark"] .theme-icon-moon {
   color: var(--ll-on-surface);
   font-family: var(--font-tile);
   font-size: 13px;
-  line-height: 16px;
   font-weight: 600;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  font-kerning: none;
+  text-rendering: optimizeSpeed;
+  text-align: center;
   cursor: pointer;
-  transition: border-color var(--ll-duration-tile-press) var(--ll-ease-tile-press),
-    transform var(--ll-duration-tile-press) var(--ll-ease-tile-press);
 }
 
 .pattern-word-grid button:hover {

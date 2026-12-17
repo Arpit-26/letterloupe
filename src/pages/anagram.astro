@@ -1,15 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import UnscrambleTool from '../components/tools/UnscrambleTool';
+import ToolGuideSection from '../components/ToolGuideSection.astro';
+import ReportProblemLink from '../components/ReportProblemLink.astro';
+import { getToolGuides } from '../lib/word-engine/tool-guides';
+
+const guides = await getToolGuides();
+const guide = guides.anagram;
 ---
 
 <BaseLayout
-  title="Anagram Solver | LetterLens"
+  title="Anagram Solver | LetterLoupe"
   description="Find exact-length English anagrams using all your letters and up to two blank tiles."
   activeTab="unscramble"
   ogType="anagram"
   pageKind="tool"
-  toolName="LetterLens Anagram Solver"
+  toolName="LetterLoupe Anagram Solver"
+  faqs={guide.faqs}
 >
   <div class="max-w-5xl mx-auto flex flex-col gap-gutter-xl pb-gutter-xl">
     <header class="flex flex-col gap-gutter-xs pb-gutter-lg border-b border-outline">
@@ -22,5 +29,9 @@ import UnscrambleTool from '../components/tools/UnscrambleTool';
     </header>
 
     <UnscrambleTool client:load mode="anagram" />
+
+    <ToolGuideSection guide={guide} />
+
+    <ReportProblemLink />
   </div>
 </BaseLayout>

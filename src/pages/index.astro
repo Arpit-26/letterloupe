@@ -2,10 +2,16 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroLensIsland from '../components/hero/HeroLensIsland';
 import UnscrambleTool from '../components/tools/UnscrambleTool';
+import AdSlot from '../components/AdSlot.astro';
+import ToolGuideSection from '../components/ToolGuideSection.astro';
+import ReportProblemLink from '../components/ReportProblemLink.astro';
 import { findByPattern } from '../lib/word-engine/matchers';
 import { loadAllWordBucketsSyncDir } from '../lib/word-engine/node-loader';
+import { getToolGuides } from '../lib/word-engine/tool-guides';
 
 const buckets = await loadAllWordBucketsSyncDir();
+const guides = await getToolGuides();
+const guide = guides.unscramble;
 let totalWords = 0;
 for (const bucket of buckets.values()) {
   totalWords += bucket.words.length;
@@ -36,12 +42,13 @@ const popularLists = [
 ---
 
 <BaseLayout
-  title="LetterLens — Unscramble Letters & Find Words Fast"
+  title="LetterLoupe — Unscramble Letters & Find Words Fast"
   description="Type the letters you have and instantly see every English word they make, longest first."
   activeTab="unscramble"
   ogType="home"
   pageKind="tool"
-  toolName="LetterLens Letter Unscrambler"
+  toolName="LetterLoupe Letter Unscrambler"
+  faqs={guide.faqs}
 >
   <div class="max-w-5xl mx-auto md:pt-12 pb-gutter-xl flex flex-col gap-section">
     <div class="grid grid-cols-1 md:grid-cols-12 gap-x-gutter-xl gap-y-gutter-lg md:gap-y-gutter-xl items-start">
@@ -98,5 +105,12 @@ const popularLists = [
         Every result is checked against ENABLE, a public-domain list of {totalWords.toLocaleString('en-US')} English words.
       </p>
     </section>
+
+    <AdSlot variant="mobile" slot="home-below-popular" />
+    <AdSlot variant="desktop-sidebar" slot="home-sidebar" />
+
+    <ToolGuideSection guide={guide} />
+
+    <ReportProblemLink />
   </div>
 </BaseLayout>
