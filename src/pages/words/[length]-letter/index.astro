@@ -63,8 +63,8 @@ const { hub } = Astro.props;
       </a>
     </header>
 
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
-      <div class="md:col-span-8 flex flex-col gap-gutter-xl min-w-0">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <div class="lg:col-span-8 flex flex-col gap-gutter-xl min-w-0">
         {
           hub.categories.map((cat) => (
             <section aria-label={cat.heading} class="flex flex-col gap-gutter-md">
@@ -100,7 +100,7 @@ const { hub } = Astro.props;
         <StaticAdSlot variant="mobile" />
       </div>
 
-      <aside class="md:col-span-4 flex flex-col gap-gutter-lg md:sticky md:top-gutter-xl">
+      <aside class="lg:col-span-4 flex flex-col gap-gutter-lg lg:sticky lg:top-gutter-xl min-w-0">
         <div class="rounded-card bg-surface-container-low border border-outline p-gutter-lg flex flex-col gap-gutter-sm">
           <h2 class="font-headline text-headline-sm text-on-surface">Other lengths</h2>
           <div class="grid grid-cols-2 gap-gutter-xs">

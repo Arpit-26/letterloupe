@@ -55,8 +55,8 @@ export default function WordCheckerTool() {
   }, [word, retryToken]);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
-      <div className="md:col-span-7 flex flex-col gap-gutter-xl">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <div className="lg:col-span-7 flex flex-col gap-gutter-xl min-w-0">
         <form
           className="flex flex-col gap-gutter-sm"
           onSubmit={(e) => e.preventDefault()}
@@ -151,7 +151,7 @@ export default function WordCheckerTool() {
         <AdSlot variant="mobile" />
       </div>
 
-      <aside className="hidden md:flex md:col-span-5 flex-col gap-gutter-lg">
+      <aside className="hidden lg:flex lg:col-span-5 flex-col gap-gutter-lg min-w-0">
         <AdSlot variant="desktop-sidebar" />
       </aside>
     </div>

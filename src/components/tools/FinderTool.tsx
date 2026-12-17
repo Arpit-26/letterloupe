@@ -313,8 +313,8 @@ export default function FinderTool() {
             onAction={handleReset}
           />
         ) : (
-          <section aria-label="Matching words" aria-live="polite" className="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
-            <div className="md:col-span-8 flex flex-col gap-gutter-lg min-w-0">
+          <section aria-label="Matching words" aria-live="polite" className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+            <div className="lg:col-span-8 flex flex-col gap-gutter-lg min-w-0">
               <div className="flex flex-col gap-gutter-xs">
                 <h2 className="font-headline text-headline-lg text-on-surface tabular-nums">
                   {result.total.toLocaleString('en-US')} {result.total === 1 ? 'word' : 'words'} found
@@ -364,7 +364,7 @@ export default function FinderTool() {
               <AdSlot variant="mobile" className="mt-gutter-md" />
             </div>
 
-            <aside className="hidden md:flex md:col-span-4 flex-col gap-gutter-lg sticky top-gutter-xl">
+            <aside className="hidden lg:flex lg:col-span-4 flex-col gap-gutter-lg sticky top-gutter-xl min-w-0">
               <AdSlot variant="desktop-sidebar" />
             </aside>
           </section>

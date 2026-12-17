@@ -90,8 +90,7 @@ const jsonLd = buildPageJsonLd({
 <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
 
 {pwaInfo && <Fragment set:html={pwaInfo.webManifest.linkTag} />}
-{pwaInfo?.registerSW?.scriptTag && <Fragment set:html={pwaInfo.registerSW.scriptTag} />}
-<ClientRouter />
+{!Astro.url.pathname.startsWith('/words/') && <ClientRouter />}
 <script is:inline>
   (function () {
     function applyTheme() {
@@ -115,5 +114,25 @@ const jsonLd = buildPageJsonLd({
       window.__llInstallPrompt = null;
       window.dispatchEvent(new Event('ll-app-installed'));
     });
+    if ('serviceWorker' in navigator && !window.__llSwScheduled) {
+      window.__llSwScheduled = true;
+      var registerSw = function () {
+        navigator.serviceWorker
+          .register('/sw.js', { scope: '/', type: 'classic', updateViaCache: 'imports' })
+          .catch(function () {});
+      };
+      var scheduleSw = function () {
+        if (typeof window.requestIdleCallback === 'function') {
+          window.requestIdleCallback(registerSw);
+        } else {
+          setTimeout(registerSw, 200);
+        }
+      };
+      if (document.readyState === 'complete') {
+        scheduleSw();
+      } else {
+        window.addEventListener('load', scheduleSw, { once: true });
+      }
+    }
   })();
 </script>

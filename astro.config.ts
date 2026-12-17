@@ -35,6 +35,7 @@ export default defineConfig({
         globIgnores: [
           '**/words/*-letter/**',
           '**/og/**',
+          '**/HeroLensCanvas*.js',
           '**/404.html',
           'words/ranks.txt',
           'words/LICENSE-RANKS.txt',

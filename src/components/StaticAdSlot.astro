@@ -11,10 +11,10 @@ const isMobile = variant === 'mobile';
 <aside
   aria-label="Advertisement"
   data-ad-slot={variant}
-  class={`flex flex-col items-center justify-center rounded-card border border-dashed border-outline bg-surface-container-low/60 px-gutter-sm py-gutter-xs select-none ${
+  class={`flex-col items-center justify-center rounded-card border border-dashed border-outline bg-surface-container-low/60 px-gutter-sm py-gutter-xs select-none ${
     isMobile
-      ? 'md:hidden w-[320px] h-[100px] mx-auto my-gutter-lg'
-      : 'hidden md:flex w-[300px] h-[250px] mx-auto my-gutter-md'
+      ? 'flex lg:hidden w-[320px] h-[100px] mx-auto my-gutter-lg'
+      : 'hidden lg:flex w-[300px] h-[250px] mx-auto my-gutter-md'
   } ${className}`}
 >
   <span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">

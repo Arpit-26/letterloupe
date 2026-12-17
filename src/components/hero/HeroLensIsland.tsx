@@ -12,10 +12,9 @@ function detectHardwareWebGL(): boolean {
 
   try {
     const canvas = document.createElement('canvas');
-    const opts: WebGLContextAttributes = { failIfMajorPerformanceCaveat: true };
-    const gl =
-      (canvas.getContext('webgl2', opts) as WebGL2RenderingContext | null) ||
-      (canvas.getContext('webgl', opts) as WebGLRenderingContext | null);
+    const gl = canvas.getContext('webgl2', {
+      failIfMajorPerformanceCaveat: true,
+    }) as WebGL2RenderingContext | null;
     if (!gl) return false;
     const debugExt = gl.getExtension('WEBGL_debug_renderer_info');
     if (debugExt) {
@@ -41,9 +40,49 @@ export default function HeroLensIsland() {
   useEffect(() => {
     // Keep handheld phones fast and light on initial load with the CSS 3D fallback.
     if (isHandheldTouchDevice()) return;
-    if (detectHardwareWebGL()) {
-      setUseWebGL(true);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+
+    let cancelled = false;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let timerId: number | undefined;
+    let idleId: number | undefined;
+
+    const probe = () => {
+      if (!cancelled && detectHardwareWebGL()) {
+        setUseWebGL(true);
+      }
+    };
+
+    const scheduleProbe = () => {
+      if (cancelled) return;
+      if (typeof win.requestIdleCallback === 'function') {
+        idleId = win.requestIdleCallback(probe);
+      } else {
+        timerId = window.setTimeout(probe, 200);
+      }
+    };
+
+    if (document.readyState === 'complete') {
+      scheduleProbe();
+    } else {
+      window.addEventListener('load', scheduleProbe, { once: true });
     }
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('load', scheduleProbe);
+      if (idleId !== undefined && typeof win.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleId);
+      }
+      if (timerId !== undefined) {
+        window.clearTimeout(timerId);
+      }
+    };
   }, []);
 
   if (!useWebGL) {

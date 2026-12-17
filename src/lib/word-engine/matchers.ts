@@ -81,10 +81,17 @@ export function unscrambleWords(
 
     const { words, masks } = bucket;
     const matched: string[] = [];
+    const notRackMask = ~rackMask;
 
     for (let i = 0; i < words.length; i++) {
-      if (blanks === 0 && (masks[i] & ~rackMask) !== 0) {
-        continue;
+      const missing = masks[i] & notRackMask;
+      if (blanks === 0) {
+        if (missing !== 0) continue;
+      } else if (blanks === 1) {
+        if ((missing & (missing - 1)) !== 0) continue;
+      } else if (blanks === 2) {
+        const m1 = missing & (missing - 1);
+        if ((m1 & (m1 - 1)) !== 0) continue;
       }
 
       const w = words[i];

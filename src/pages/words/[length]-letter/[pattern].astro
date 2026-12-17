@@ -99,8 +99,8 @@ const kindLabel =
       </div>
     </section>
 
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
-      <div class="md:col-span-8 flex flex-col gap-gutter-xl min-w-0">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <div class="lg:col-span-8 flex flex-col gap-gutter-xl min-w-0">
         <!-- Filters & Sort Controls -->
         <section
           aria-label="Filter word list"
@@ -310,7 +310,7 @@ const kindLabel =
         </section>
 
         <!-- Mobile A-Z Grid & Related Links -->
-        <section aria-label={`Other ${page.length}-letter letters`} class="flex flex-col gap-gutter-md md:hidden">
+        <section aria-label={`Other ${page.length}-letter letters`} class="flex flex-col gap-gutter-md lg:hidden">
           <h2 class="font-headline text-headline-sm text-on-surface">Browse A–Z</h2>
           <div class="grid grid-cols-7 gap-gutter-xs">
             {
@@ -342,7 +342,7 @@ const kindLabel =
 
         {
           page.relatedPatterns.length > 0 ? (
-            <section aria-label="Related word patterns" class="flex flex-col gap-gutter-sm md:hidden">
+            <section aria-label="Related word patterns" class="flex flex-col gap-gutter-sm lg:hidden">
               <h2 class="font-headline text-headline-sm text-on-surface">Related patterns</h2>
               <div class="flex flex-col gap-gutter-xs">
                 {page.relatedPatterns.map((rel) => (
@@ -364,7 +364,7 @@ const kindLabel =
       </div>
 
       <!-- Desktop Right Sidebar -->
-      <aside class="hidden md:flex md:col-span-4 flex-col gap-gutter-lg sticky top-gutter-xl">
+      <aside class="hidden lg:flex lg:col-span-4 flex-col gap-gutter-lg sticky top-gutter-xl min-w-0">
         <div class="rounded-card bg-surface-container-low border border-outline p-gutter-lg flex flex-col gap-gutter-sm">
           <h2 class="font-headline text-headline-sm text-on-surface">Browse A–Z</h2>
           <div class="grid grid-cols-6 gap-1.5">
@@ -456,20 +456,30 @@ const kindLabel =
       let commonLimit = 200;
       let toastTimer: number | undefined;
 
-      const sections = azView
-        ? Array.from(azView.querySelectorAll('[data-group-letter]')).map((sec) => {
-            const btns = Array.from(sec.querySelectorAll('button')).map((el) => ({
-              el,
-              word: (el.textContent || '').trim().toUpperCase(),
-              rank: el.dataset.r !== undefined ? Number(el.dataset.r) : 9999999,
-            }));
-            return {
-              sec: sec as HTMLElement,
-              countLabel: sec.querySelector('[data-group-count]'),
-              btns,
-            };
-          })
-        : [];
+      type GroupSection = {
+        sec: HTMLElement;
+        countLabel: Element | null;
+        btns: Array<{ el: HTMLButtonElement; word: string; rank: number }>;
+      };
+      let cachedSections: GroupSection[] | null = null;
+      const getSections = (): GroupSection[] => {
+        if (cachedSections) return cachedSections;
+        cachedSections = azView
+          ? Array.from(azView.querySelectorAll('[data-group-letter]')).map((sec) => {
+              const btns = Array.from(sec.querySelectorAll('button')).map((el) => ({
+                el,
+                word: (el.textContent || '').trim().toUpperCase(),
+                rank: el.dataset.r !== undefined ? Number(el.dataset.r) : 9999999,
+              }));
+              return {
+                sec: sec as HTMLElement,
+                countLabel: sec.querySelector('[data-group-count]'),
+                btns,
+              };
+            })
+          : [];
+        return cachedSections;
+      };
 
       const showToast = (word: string) => {
         if (!(toastEl instanceof HTMLElement)) return;
@@ -511,6 +521,7 @@ const kindLabel =
         const hasFilter = Boolean(sVal || eVal || cVal || xVal);
         if (clearBtn) clearBtn.classList.toggle('hidden', !hasFilter);
 
+        const sections = getSections();
         const matched: Array<{ word: string; rank: number }> = [];
         for (const group of sections) {
           let visInGroup = 0;

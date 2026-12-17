@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeftRight, Check, CornerDownLeft, Delete, RotateCcw } from 'lucide-react';
 import { getWordEngine } from '../../lib/word-engine/client';
 import type {
@@ -8,10 +8,10 @@ import type {
   SortOrder,
 } from '../../lib/word-engine/types';
 import { AdSlot } from './AdSlot';
+import { LazyWordGrid, PlainWordGrid, preloadWordGrid } from './PlainWordGrid';
 import { SortToggle } from './SortToggle';
 import { StateNotice } from './StateNotice';
 import { Toast } from './Toast';
-import { WordGrid } from './WordGrid';
 import { useCopyToast } from './useCopyToast';
 
 const MAX_ROWS = 6;
@@ -70,15 +70,15 @@ export default function FiveLetterTool() {
     [rows]
   );
 
-  // Preload 5-letter dictionary immediately when island mounts.
   useEffect(() => {
     setReady(true);
-    getWordEngine().preload([5]).catch(() => {});
   }, []);
 
   const handleLetter = useCallback((letter: string) => {
     const ch = letter.toUpperCase();
     if (!/^[A-Z]$/.test(ch)) return;
+    void preloadWordGrid();
+    getWordEngine().preload([5]).catch(() => {});
     setRows((prev) => {
       const next = prev.map((r) => [...r]);
       const lastIdx = next.length - 1;
@@ -225,11 +225,11 @@ export default function FiveLetterTool() {
 
   return (
     <div data-tool="five-letter" data-ready={ready ? 'true' : 'false'} className="flex flex-col gap-gutter-xl">
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
         {/* Left Column: Guess Grid + Legend + Keyboard */}
         <section
           aria-label="Guess grid and keyboard"
-          className="md:col-span-7 flex flex-col items-center gap-gutter-lg"
+          className="lg:col-span-7 flex flex-col items-center gap-gutter-lg"
         >
           <div className="flex flex-col gap-gutter-sm w-full max-w-[320px] md:max-w-[380px]">
             {Array.from({ length: displayRowsCount }, (_, rIdx) => {
@@ -424,7 +424,7 @@ export default function FiveLetterTool() {
         <section
           aria-label="Possible answers"
           aria-live="polite"
-          className="md:col-span-5 flex flex-col gap-gutter-lg"
+          className="lg:col-span-5 flex flex-col gap-gutter-lg min-w-0"
         >
           {offlineError ? (
             <StateNotice
@@ -459,11 +459,21 @@ export default function FiveLetterTool() {
 
               <SortToggle sort={sort} onChange={setSort} />
 
-              <WordGrid
-                words={visibleWords}
-                onCopy={copyWord}
-                columnsClass="grid-cols-3"
-              />
+              <Suspense
+                fallback={
+                  <PlainWordGrid
+                    words={visibleWords}
+                    onCopy={copyWord}
+                    columnsClass="grid-cols-3"
+                  />
+                }
+              >
+                <LazyWordGrid
+                  words={visibleWords}
+                  onCopy={copyWord}
+                  columnsClass="grid-cols-3"
+                />
+              </Suspense>
 
               {result.total > INITIAL_PREVIEW_CAP ? (
                 <button

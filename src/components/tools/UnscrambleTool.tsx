@@ -1,68 +1,14 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { getWordEngine } from '../../lib/word-engine/client';
 import { sanitizeRackInput } from '../../lib/word-engine/parse';
 import type { SortOrder, UnscrambleResult } from '../../lib/word-engine/types';
 import { AdSlot } from './AdSlot';
+import { LazyWordGrid, PlainWordGrid, preloadWordGrid } from './PlainWordGrid';
 import { SortToggle } from './SortToggle';
 import { StateNotice } from './StateNotice';
 import { TileRackInput } from './TileRackInput';
 import { Toast } from './Toast';
 import { useCopyToast } from './useCopyToast';
-
-const preloadWordGrid = () => import('./WordGrid');
-const LazyWordGrid = lazy(() =>
-  preloadWordGrid().then((mod) => ({ default: mod.WordGrid }))
-);
-
-function PlainWordGridFallback({
-  words,
-  onCopy,
-  useTileStrip = false,
-}: {
-  words: string[];
-  onCopy: (word: string) => void;
-  useTileStrip?: boolean;
-}) {
-  if (useTileStrip) {
-    return (
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-gutter-sm">
-        {words.map((word) => (
-          <button
-            key={word}
-            type="button"
-            onClick={() => onCopy(word)}
-            aria-label={`Copy ${word}`}
-            className="tile-flip-in w-full inline-flex items-center gap-0.5 min-h-12 px-gutter-sm py-gutter-xs rounded-tile bg-surface-container-low border border-outline hover:border-primary active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-transform duration-tile-press cursor-pointer"
-          >
-            {word.split('').map((ch, cIdx) => (
-              <span
-                key={cIdx}
-                className="flex-1 min-w-0 h-7 rounded-sm bg-surface border border-outline border-b-[3px] border-b-tile-edge flex items-center justify-center font-tile text-tile-sm text-on-surface"
-              >
-                {ch}
-              </span>
-            ))}
-          </button>
-        ))}
-      </div>
-    );
-  }
-  return (
-    <div className="grid grid-cols-3 md:grid-cols-4 gap-gutter-sm">
-      {words.map((word) => (
-        <button
-          key={word}
-          type="button"
-          onClick={() => onCopy(word)}
-          aria-label={`Copy ${word}`}
-          className="tile-flip-in min-h-12 px-gutter-sm rounded-tile bg-surface-container-low border border-outline hover:border-primary active:translate-y-0.5 flex items-center justify-center font-tile text-tile-sm text-on-surface uppercase tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-transform duration-tile-press cursor-pointer"
-        >
-          {word}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 interface UnscrambleToolProps {
   mode?: 'unscramble' | 'anagram';
@@ -279,8 +225,8 @@ export default function UnscrambleTool({
                 }}
               />
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
-                <div className="md:col-span-8 flex flex-col gap-gutter-lg min-w-0">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+                <div className="lg:col-span-8 flex flex-col gap-gutter-lg min-w-0">
                   <div className="flex flex-col gap-gutter-xs">
                     <h2 className="font-headline text-headline-lg text-on-surface tabular-nums text-balance">
                       {result.total.toLocaleString('en-US')} {result.total === 1 ? 'word' : 'words'} from{' '}
@@ -315,7 +261,7 @@ export default function UnscrambleTool({
                   {/* Sticky sideways-scrolling length jump chips (mobile only; desktop uses sidebar) */}
                   {result.groups.length > 1 ? (
                     <div
-                      className="md:hidden sticky top-16 z-20 -mx-gutter-lg px-gutter-lg py-gutter-sm bg-surface border-b border-outline flex items-center gap-gutter-sm overflow-x-auto"
+                      className="lg:hidden sticky top-16 z-20 -mx-gutter-lg px-gutter-lg py-gutter-sm bg-surface border-b border-outline flex items-center gap-gutter-sm overflow-x-auto"
                       role="group"
                       aria-label="Jump to word length"
                     >
@@ -371,7 +317,7 @@ export default function UnscrambleTool({
 
                           <Suspense
                             fallback={
-                              <PlainWordGridFallback
+                              <PlainWordGrid
                                 words={visibleWords}
                                 onCopy={copyWord}
                                 useTileStrip={group.length >= 7}
@@ -404,7 +350,7 @@ export default function UnscrambleTool({
                 </div>
 
                 {/* Desktop Sidebar with Length Summary + Reserved 300x250 Ad */}
-                <aside className="hidden md:flex md:col-span-4 flex-col gap-gutter-lg sticky top-gutter-xl">
+                <aside className="hidden lg:flex lg:col-span-4 flex-col gap-gutter-lg sticky top-gutter-xl min-w-0">
                   <div className="rounded-card bg-surface-container-low border border-outline p-gutter-lg flex flex-col gap-gutter-sm">
                     <h3 className="font-headline text-headline-sm text-on-surface">By word length</h3>
                     <div className="flex flex-col gap-gutter-xs">
