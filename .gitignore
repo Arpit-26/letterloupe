@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.stitch/
+playwright-report/
+test-results/
+.lhci/
+.lighthouseci/
+.env
+.env.*

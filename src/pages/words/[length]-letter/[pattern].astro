@@ -1,0 +1,622 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { ChevronRight, Search, RotateCcw } from '@lucide/astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import StaticAdSlot from '../../../components/StaticAdSlot.astro';
+import { getAllPatternDataset, type PatternPageData } from '../../../lib/word-engine/patterns';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const dataset = await getAllPatternDataset();
+  return dataset.pages.map((page) => ({
+    params: { length: String(page.length), pattern: page.slug },
+    props: { page },
+  }));
+};
+
+interface Props {
+  page: PatternPageData;
+}
+
+const { page } = Astro.props;
+const kindLabel =
+  page.kind === 'starting-with'
+    ? `Starting with ${page.letter}`
+    : page.kind === 'ending-in'
+      ? `Ending in ${page.letter}`
+      : `Containing ${page.letter}`;
+---
+
+<BaseLayout
+  title={page.title}
+  description={page.description}
+  activeTab="finder"
+  ogType="pattern"
+  pageKind="webpage"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Words', path: '/words/' },
+    { name: `${page.length}-letter`, path: `/words/${page.length}-letter/` },
+    { name: kindLabel, path: page.url },
+  ]}
+  faqs={page.faqs}
+>
+  <div
+    class="max-w-5xl mx-auto flex flex-col gap-gutter-xl pb-gutter-xl"
+    data-pattern-page
+    data-pattern-total={page.totalWords}
+  >
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-body-sm text-on-surface-variant">
+      <a href="/" class="hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1">
+        Home
+      </a>
+      <ChevronRight size={16} aria-hidden="true" />
+      <a href="/words/" class="hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1">
+        Words
+      </a>
+      <ChevronRight size={16} aria-hidden="true" />
+      <a href={`/words/${page.length}-letter/`} class="hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1">
+        {page.length}-letter
+      </a>
+      <ChevronRight size={16} aria-hidden="true" />
+      <span aria-current="page" class="text-on-surface font-medium">{kindLabel}</span>
+    </nav>
+
+    <!-- Header & Direct Answer -->
+    <header class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-sm">
+        <h1 class="font-headline text-display-lg-mobile md:text-headline-lg text-on-surface text-balance">
+          {page.h1}
+        </h1>
+        <p class="font-body text-body-lg text-on-surface max-w-prose text-pretty">
+          {page.leadSentence} {page.contextSentence}
+        </p>
+      </div>
+      <a
+        href={page.finderHref}
+        class="shrink-0 inline-flex items-center justify-center gap-gutter-sm min-h-12 px-gutter-lg rounded-full bg-primary text-on-primary font-label text-label-md hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      >
+        <Search size={18} aria-hidden="true" />
+        <span>Open in Finder</span>
+      </a>
+    </header>
+
+    <!-- Top Common Quick Strip -->
+    <section aria-label="Most common words" class="flex flex-col gap-gutter-sm">
+      <h2 class="font-headline text-headline-sm text-on-surface">Most common highlights</h2>
+      <div class="flex flex-wrap gap-gutter-xs" data-word-copy-delegate>
+        {
+          page.topCommonWords.map((word) => (
+            <button
+              type="button"
+              aria-label={`Copy ${word}`}
+              class="min-h-12 px-gutter-md rounded-tile bg-surface-container-low border border-outline border-b-[3px] border-b-tile-edge hover:border-primary active:translate-y-0.5 font-tile text-tile-sm text-on-surface uppercase tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+            >
+              {word}
+            </button>
+          ))
+        }
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
+      <div class="md:col-span-8 flex flex-col gap-gutter-xl min-w-0">
+        <!-- Filters & Sort Controls -->
+        <section
+          aria-label="Filter word list"
+          class="rounded-card bg-surface-container-low border border-outline p-gutter-lg flex flex-col gap-gutter-md"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="inline-flex rounded-full bg-surface border border-outline p-1" role="group" aria-label="Sort order">
+              <button
+                type="button"
+                data-sort-btn="az"
+                aria-pressed="true"
+                class="min-h-12 px-gutter-md rounded-full bg-primary text-on-primary font-label text-label-md transition-colors duration-tile-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+              >
+                Grouped A–Z
+              </button>
+              <button
+                type="button"
+                data-sort-btn="common"
+                aria-pressed="false"
+                class="min-h-12 px-gutter-md rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-tile-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+              >
+                Common first
+              </button>
+            </div>
+
+            <span
+              data-match-count
+              class="font-label text-label-md text-on-surface-variant tabular-nums"
+              aria-live="polite"
+            >
+              Showing {page.totalWords.toLocaleString('en-US')} of {page.totalWords.toLocaleString('en-US')}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+            {page.kind !== 'starting-with' ? (
+              <div class="flex flex-col gap-1">
+                <label for="pf-starts" class="font-label text-label-sm text-on-surface-variant">
+                  Starts with
+                </label>
+                <input
+                  id="pf-starts"
+                  type="text"
+                  maxlength={page.length}
+                  placeholder="e.g. A"
+                  autocomplete="off"
+                  spellcheck={false}
+                  class="min-h-12 px-gutter-md rounded-tile bg-surface border border-outline font-body text-body-md text-on-surface uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                />
+              </div>
+            ) : (
+              <div class="flex flex-col gap-1">
+                <label for="pf-ends" class="font-label text-label-sm text-on-surface-variant">
+                  Ends with
+                </label>
+                <input
+                  id="pf-ends"
+                  type="text"
+                  maxlength={page.length}
+                  placeholder="e.g. E"
+                  autocomplete="off"
+                  spellcheck={false}
+                  class="min-h-12 px-gutter-md rounded-tile bg-surface border border-outline font-body text-body-md text-on-surface uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                />
+              </div>
+            )}
+
+            <div class="flex flex-col gap-1">
+              <label for="pf-contains" class="font-label text-label-sm text-on-surface-variant">
+                Contains letters
+              </label>
+              <input
+                id="pf-contains"
+                type="text"
+                maxlength={page.length}
+                placeholder="e.g. R"
+                autocomplete="off"
+                spellcheck={false}
+                class="min-h-12 px-gutter-md rounded-tile bg-surface border border-outline font-body text-body-md text-on-surface uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              />
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="pf-exclude" class="font-label text-label-sm text-on-surface-variant">
+                Exclude letters
+              </label>
+              <input
+                id="pf-exclude"
+                type="text"
+                maxlength={20}
+                placeholder="e.g. QXZ"
+                autocomplete="off"
+                spellcheck={false}
+                class="min-h-12 px-gutter-md rounded-tile bg-surface border border-outline font-body text-body-md text-on-surface uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <p class="font-body text-body-sm text-on-surface-variant">
+              Tap any word to copy it to your clipboard.
+            </p>
+            <button
+              type="button"
+              data-filter-clear
+              class="hidden inline-flex items-center gap-1 min-h-12 px-gutter-md rounded-full border border-outline bg-surface text-primary font-label text-label-sm hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+              <span>Reset</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Second-Letter Jump Chips -->
+        {
+          page.secondLetterGroups.length > 1 ? (
+            <div
+              data-az-jump-bar
+              class="sticky top-16 md:top-0 z-20 -mx-gutter-lg px-gutter-lg md:mx-0 md:px-0 py-gutter-sm bg-surface border-b border-outline flex items-center gap-gutter-xs overflow-x-auto"
+              role="group"
+              aria-label="Jump by second letter"
+            >
+              {page.secondLetterGroups.map((grp) => (
+                <a
+                  href={`#sec-${grp.letter}`}
+                  class="shrink-0 inline-flex items-center gap-1 min-h-12 px-gutter-md rounded-full bg-surface-container-low border border-outline hover:border-primary font-label text-label-sm text-on-surface whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <span class="font-semibold">{grp.letter}</span>
+                  <span class="text-on-surface-variant tabular-nums">{grp.words.length}</span>
+                </a>
+              ))}
+            </div>
+          ) : null
+        }
+
+        <!-- Empty Filtered Message -->
+        <div
+          data-filter-empty
+          class="hidden rounded-card bg-surface-container-low border border-outline p-gutter-xl text-center flex flex-col items-center gap-gutter-sm"
+        >
+          <p class="font-headline text-headline-sm text-on-surface">No words match your extra filters</p>
+          <p class="font-body text-body-md text-on-surface-variant">
+            Clear one of the filter fields to restore the full list.
+          </p>
+        </div>
+
+        <!-- Common-first View (hydrated on sort switch) -->
+        <div data-common-view translate="no" class="hidden flex flex-col gap-gutter-md" data-word-copy-delegate>
+          <div class="pattern-word-grid" data-common-grid></div>
+          <button
+            type="button"
+            data-common-more
+            class="hidden w-full min-h-12 px-gutter-lg rounded-full bg-surface border border-outline hover:border-primary font-label text-label-md text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+          >
+            Show more words
+          </button>
+        </div>
+
+        <!-- Full Word List Grouped by Second Letter (Static HTML before JS runs) -->
+        <div data-az-view translate="no" class="flex flex-col gap-gutter-xl" data-word-copy-delegate>
+          {
+            page.secondLetterGroups.map((grp) => (
+              <section
+                id={`sec-${grp.letter}`}
+                data-group-letter={grp.letter}
+                class="pattern-word-group flex flex-col gap-gutter-md scroll-mt-32 md:scroll-mt-16"
+              >
+                <div class="flex items-baseline justify-between gap-gutter-sm border-b border-outline pb-gutter-xs">
+                  <h2 class="font-headline text-headline-sm text-on-surface">
+                    Second letter {grp.letter}
+                  </h2>
+                  <span class="font-label text-label-sm text-on-surface-variant tabular-nums" data-group-count>
+                    {grp.words.length.toLocaleString('en-US')} {grp.words.length === 1 ? 'word' : 'words'}
+                  </span>
+                </div>
+                <div class="pattern-word-grid">
+                  {grp.words.map((item) =>
+                    item.commonPos !== null ? (
+                      <button type="button" data-r={item.commonPos}>
+                        {item.word}
+                      </button>
+                    ) : (
+                      <button type="button">{item.word}</button>
+                    )
+                  )}
+                </div>
+              </section>
+            ))
+          }
+        </div>
+
+        <!-- FAQs (Readable in HTML with computed page facts) -->
+        <section aria-label="Frequently asked questions" class="flex flex-col gap-gutter-md pt-gutter-md border-t border-outline">
+          <h2 class="font-headline text-headline-md text-on-surface">
+            Questions about {page.h1}
+          </h2>
+          <div class="flex flex-col gap-gutter-md">
+            {
+              page.faqs.map((faq) => (
+                <article class="rounded-card bg-surface-container-low border border-outline p-gutter-lg flex flex-col gap-gutter-xs">
+                  <h3 class="font-headline text-headline-sm text-on-surface">{faq.question}</h3>
+                  <p class="font-body text-body-md text-on-surface-variant text-pretty">{faq.answer}</p>
+                </article>
+              ))
+            }
+          </div>
+        </section>
+
+        <!-- Mobile A-Z Grid & Related Links -->
+        <section aria-label={`Other ${page.length}-letter letters`} class="flex flex-col gap-gutter-md md:hidden">
+          <h2 class="font-headline text-headline-sm text-on-surface">Browse A–Z</h2>
+          <div class="grid grid-cols-7 gap-gutter-xs">
+            {
+              page.azGrid.map((item) =>
+                item.href ? (
+                  <a
+                    href={item.href}
+                    aria-current={item.isCurrent ? 'page' : undefined}
+                    class={`min-h-12 rounded-tile border flex items-center justify-center font-tile text-tile-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      item.isCurrent
+                        ? 'bg-primary text-on-primary border-primary'
+                        : 'bg-surface-container-low text-on-surface border-outline hover:border-primary'
+                    }`}
+                  >
+                    {item.letter}
+                  </a>
+                ) : (
+                  <span
+                    aria-disabled="true"
+                    class="min-h-12 rounded-tile border border-outline/40 flex items-center justify-center font-tile text-tile-sm text-on-surface-variant opacity-40"
+                  >
+                    {item.letter}
+                  </span>
+                )
+              )
+            }
+          </div>
+        </section>
+
+        {
+          page.relatedPatterns.length > 0 ? (
+            <section aria-label="Related word patterns" class="flex flex-col gap-gutter-sm md:hidden">
+              <h2 class="font-headline text-headline-sm text-on-surface">Related patterns</h2>
+              <div class="flex flex-col gap-gutter-xs">
+                {page.relatedPatterns.map((rel) => (
+                  <a
+                    href={rel.href}
+                    class="min-h-12 px-gutter-md rounded-tile bg-surface-container-low border border-outline hover:border-primary flex items-center justify-between font-label text-label-md text-on-surface"
+                  >
+                    <span>{rel.label}</span>
+                    <span class="text-primary tabular-nums">{rel.count.toLocaleString('en-US')}</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          ) : null
+        }
+
+        <!-- Reserved Mobile Ad Slot below results & FAQs -->
+        <StaticAdSlot variant="mobile" />
+      </div>
+
+      <!-- Desktop Right Sidebar -->
+      <aside class="hidden md:flex md:col-span-4 flex-col gap-gutter-lg sticky top-gutter-xl">
+        <div class="rounded-card bg-surface-container-low border border-outline p-gutter-lg flex flex-col gap-gutter-sm">
+          <h2 class="font-headline text-headline-sm text-on-surface">Browse A–Z</h2>
+          <div class="grid grid-cols-6 gap-1.5">
+            {
+              page.azGrid.map((item) =>
+                item.href ? (
+                  <a
+                    href={item.href}
+                    aria-current={item.isCurrent ? 'page' : undefined}
+                    title={`${item.letter} (${item.count} words)`}
+                    class={`min-h-11 rounded-tile border flex items-center justify-center font-tile text-tile-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      item.isCurrent
+                        ? 'bg-primary text-on-primary border-primary'
+                        : 'bg-surface text-on-surface border-outline hover:border-primary'
+                    }`}
+                  >
+                    {item.letter}
+                  </a>
+                ) : (
+                  <span
+                    aria-disabled="true"
+                    class="min-h-11 rounded-tile border border-outline/40 flex items-center justify-center font-tile text-tile-sm text-on-surface-variant opacity-40"
+                  >
+                    {item.letter}
+                  </span>
+                )
+              )
+            }
+          </div>
+        </div>
+
+        {
+          page.relatedPatterns.length > 0 ? (
+            <div class="rounded-card bg-surface-container-low border border-outline p-gutter-lg flex flex-col gap-gutter-sm">
+              <h2 class="font-headline text-headline-sm text-on-surface">Related patterns</h2>
+              <div class="flex flex-col gap-gutter-xs">
+                {page.relatedPatterns.map((rel) => (
+                  <a
+                    href={rel.href}
+                    class="min-h-12 px-gutter-md rounded-tile bg-surface border border-outline hover:border-primary flex items-center justify-between gap-gutter-sm font-label text-label-md text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    <span>{rel.label}</span>
+                    <span class="text-primary tabular-nums shrink-0">
+                      {rel.count.toLocaleString('en-US')}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          ) : null
+        }
+
+        <StaticAdSlot variant="desktop-sidebar" />
+      </aside>
+    </div>
+
+    <div
+      data-copy-toast
+      role="status"
+      aria-live="polite"
+      class="hidden fixed bottom-20 md:bottom-8 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-on-surface text-surface font-label text-label-md shadow-lg pointer-events-none"
+    ></div>
+  </div>
+
+  <script>
+    function initPatternPage() {
+      const root = document.querySelector('[data-pattern-page]');
+      if (!(root instanceof HTMLElement) || root.dataset.bound === 'true') return;
+      root.dataset.bound = 'true';
+
+      const total = Number(root.dataset.patternTotal || '0');
+      const azView = root.querySelector('[data-az-view]');
+      const commonView = root.querySelector('[data-common-view]');
+      const commonGrid = root.querySelector('[data-common-grid]');
+      const commonMore = root.querySelector('[data-common-more]');
+      const jumpBar = root.querySelector('[data-az-jump-bar]');
+      const emptyBox = root.querySelector('[data-filter-empty]');
+      const countEl = root.querySelector('[data-match-count]');
+      const clearBtn = root.querySelector('[data-filter-clear]');
+      const toastEl = root.querySelector('[data-copy-toast]');
+      const sortBtns = Array.from(root.querySelectorAll('[data-sort-btn]'));
+
+      const startsInput = document.getElementById('pf-starts') as HTMLInputElement | null;
+      const endsInput = document.getElementById('pf-ends') as HTMLInputElement | null;
+      const containsInput = document.getElementById('pf-contains') as HTMLInputElement | null;
+      const excludeInput = document.getElementById('pf-exclude') as HTMLInputElement | null;
+
+      let sortMode: 'az' | 'common' = 'az';
+      let commonLimit = 200;
+      let toastTimer: number | undefined;
+
+      const sections = azView
+        ? Array.from(azView.querySelectorAll('[data-group-letter]')).map((sec) => {
+            const btns = Array.from(sec.querySelectorAll('button')).map((el) => ({
+              el,
+              word: (el.textContent || '').trim().toUpperCase(),
+              rank: el.dataset.r !== undefined ? Number(el.dataset.r) : 9999999,
+            }));
+            return {
+              sec: sec as HTMLElement,
+              countLabel: sec.querySelector('[data-group-count]'),
+              btns,
+            };
+          })
+        : [];
+
+      const showToast = (word: string) => {
+        if (!(toastEl instanceof HTMLElement)) return;
+        toastEl.textContent = `Copied ${word}`;
+        toastEl.classList.remove('hidden');
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          toastEl.classList.add('hidden');
+        }, 1600);
+      };
+
+      root.addEventListener('click', (ev) => {
+        const target = ev.target;
+        if (!(target instanceof Element)) return;
+        const delegate = target.closest('[data-word-copy-delegate]');
+        if (!delegate) return;
+        const btn = target.closest('button');
+        if (!btn) return;
+        const word = (btn.textContent || '').trim().toUpperCase();
+        if (!word) return;
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(word).catch(() => {});
+        }
+        showToast(word);
+      });
+
+      const cleanAlpha = (val: string) => val.toUpperCase().replace(/[^A-Z]/g, '');
+
+      const applyFilters = () => {
+        const sVal = startsInput ? cleanAlpha(startsInput.value) : '';
+        const eVal = endsInput ? cleanAlpha(endsInput.value) : '';
+        const cVal = containsInput ? cleanAlpha(containsInput.value) : '';
+        const xVal = excludeInput ? cleanAlpha(excludeInput.value) : '';
+        if (startsInput && startsInput.value !== sVal) startsInput.value = sVal;
+        if (endsInput && endsInput.value !== eVal) endsInput.value = eVal;
+        if (containsInput && containsInput.value !== cVal) containsInput.value = cVal;
+        if (excludeInput && excludeInput.value !== xVal) excludeInput.value = xVal;
+
+        const hasFilter = Boolean(sVal || eVal || cVal || xVal);
+        if (clearBtn) clearBtn.classList.toggle('hidden', !hasFilter);
+
+        const matched: Array<{ word: string; rank: number }> = [];
+        for (const group of sections) {
+          let visInGroup = 0;
+          for (const item of group.btns) {
+            let ok = true;
+            if (sVal && !item.word.startsWith(sVal)) ok = false;
+            if (ok && eVal && !item.word.endsWith(eVal)) ok = false;
+            if (ok && cVal) {
+              for (let i = 0; i < cVal.length; i++) {
+                if (!item.word.includes(cVal[i]!)) {
+                  ok = false;
+                  break;
+                }
+              }
+            }
+            if (ok && xVal) {
+              for (let i = 0; i < xVal.length; i++) {
+                if (item.word.includes(xVal[i]!)) {
+                  ok = false;
+                  break;
+                }
+              }
+            }
+            item.el.hidden = !ok;
+            if (ok) {
+              visInGroup++;
+              if (sortMode === 'common') matched.push({ word: item.word, rank: item.rank });
+            }
+          }
+          group.sec.hidden = visInGroup === 0;
+          if (group.countLabel) {
+            group.countLabel.textContent = `${visInGroup.toLocaleString('en-US')} ${visInGroup === 1 ? 'word' : 'words'}`;
+          }
+        }
+
+        const totalVis =
+          sortMode === 'common'
+            ? matched.length
+            : sections.reduce((sum, g) => sum + g.btns.filter((b) => !b.el.hidden).length, 0);
+
+        if (countEl) {
+          countEl.textContent = `Showing ${totalVis.toLocaleString('en-US')} of ${total.toLocaleString('en-US')}`;
+        }
+        if (emptyBox) emptyBox.classList.toggle('hidden', totalVis > 0);
+
+        if (sortMode === 'common' && commonView && commonGrid && azView) {
+          azView.classList.add('hidden');
+          if (jumpBar) jumpBar.classList.add('hidden');
+          commonView.classList.toggle('hidden', totalVis === 0);
+
+          matched.sort((a, b) => a.rank - b.rank || a.word.localeCompare(b.word));
+          const slice = matched.slice(0, commonLimit);
+          const frag = document.createDocumentFragment();
+          for (const item of slice) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = item.word;
+            frag.appendChild(btn);
+          }
+          commonGrid.replaceChildren(frag);
+          if (commonMore) {
+            commonMore.classList.toggle('hidden', matched.length <= commonLimit);
+          }
+        } else if (azView && commonView) {
+          commonView.classList.add('hidden');
+          azView.classList.toggle('hidden', totalVis === 0);
+          if (jumpBar) jumpBar.classList.toggle('hidden', totalVis === 0);
+        }
+      };
+
+      for (const btn of sortBtns) {
+        btn.addEventListener('click', () => {
+          const next = btn.getAttribute('data-sort-btn') === 'common' ? 'common' : 'az';
+          if (next === sortMode) return;
+          sortMode = next;
+          commonLimit = 200;
+          for (const b of sortBtns) {
+            const isSel = b.getAttribute('data-sort-btn') === sortMode;
+            b.setAttribute('aria-pressed', String(isSel));
+            b.classList.toggle('bg-primary', isSel);
+            b.classList.toggle('text-on-primary', isSel);
+            b.classList.toggle('text-on-surface-variant', !isSel);
+          }
+          applyFilters();
+        });
+      }
+
+      commonMore?.addEventListener('click', () => {
+        commonLimit += 300;
+        applyFilters();
+      });
+
+      clearBtn?.addEventListener('click', () => {
+        if (startsInput) startsInput.value = '';
+        if (endsInput) endsInput.value = '';
+        if (containsInput) containsInput.value = '';
+        if (excludeInput) excludeInput.value = '';
+        applyFilters();
+      });
+
+      for (const inp of [startsInput, endsInput, containsInput, excludeInput]) {
+        inp?.addEventListener('input', applyFilters);
+      }
+    }
+
+    initPatternPage();
+    document.addEventListener('astro:page-load', initPatternPage);
+  </script>
+</BaseLayout>

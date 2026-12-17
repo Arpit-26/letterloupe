@@ -1,0 +1,126 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { ChevronRight, Search } from '@lucide/astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import StaticAdSlot from '../../../components/StaticAdSlot.astro';
+import { getAllPatternDataset, type PatternLengthHubData } from '../../../lib/word-engine/patterns';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const dataset = await getAllPatternDataset();
+  return dataset.lengthHubs.map((hub) => ({
+    params: { length: String(hub.length) },
+    props: { hub },
+  }));
+};
+
+interface Props {
+  hub: PatternLengthHubData;
+}
+
+const { hub } = Astro.props;
+---
+
+<BaseLayout
+  title={hub.title}
+  description={hub.description}
+  activeTab="finder"
+  ogType="pattern"
+  pageKind="webpage"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Words', path: '/words/' },
+    { name: `${hub.length}-letter`, path: hub.url },
+  ]}
+>
+  <div class="max-w-5xl mx-auto flex flex-col gap-gutter-xl pb-gutter-xl">
+    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-body-sm text-on-surface-variant">
+      <a href="/" class="hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1">
+        Home
+      </a>
+      <ChevronRight size={16} aria-hidden="true" />
+      <a href="/words/" class="hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1">
+        Words
+      </a>
+      <ChevronRight size={16} aria-hidden="true" />
+      <span aria-current="page" class="text-on-surface font-medium">{hub.length}-letter</span>
+    </nav>
+
+    <header class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-sm">
+        <h1 class="font-headline text-display-lg-mobile md:text-headline-lg text-on-surface text-balance">
+          {hub.h1}
+        </h1>
+        <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+          There are {hub.totalInLength.toLocaleString('en-US')} {hub.lengthWord}-letter English words in ENABLE. Pick a letter below across {hub.pageCount} curated pattern pages.
+        </p>
+      </div>
+      <a
+        href={`/finder/?length=${hub.length}`}
+        class="shrink-0 inline-flex items-center justify-center gap-gutter-sm min-h-12 px-gutter-lg rounded-full bg-primary text-on-primary font-label text-label-md hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      >
+        <Search size={18} aria-hidden="true" />
+        <span>Filter in Word Finder</span>
+      </a>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
+      <div class="md:col-span-8 flex flex-col gap-gutter-xl min-w-0">
+        {
+          hub.categories.map((cat) => (
+            <section aria-label={cat.heading} class="flex flex-col gap-gutter-md">
+              <h2 class="font-headline text-headline-md text-on-surface">{cat.heading}</h2>
+              <div class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-7 gap-gutter-sm">
+                {cat.items.map((item) =>
+                  item.href ? (
+                    <a
+                      href={item.href}
+                      class="min-h-14 rounded-tile bg-surface-container-low border border-outline border-b-[3px] border-b-tile-edge hover:border-primary px-gutter-xs py-gutter-xs flex flex-col items-center justify-center gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      <span class="font-tile text-tile-md text-on-surface">{item.letter}</span>
+                      <span class="font-label text-label-sm text-primary tabular-nums">
+                        {item.count.toLocaleString('en-US')}
+                      </span>
+                    </a>
+                  ) : (
+                    <span
+                      aria-disabled="true"
+                      class="min-h-14 rounded-tile bg-surface border border-outline/50 px-gutter-xs py-gutter-xs flex flex-col items-center justify-center gap-0.5 opacity-45"
+                    >
+                      <span class="font-tile text-tile-md text-on-surface-variant">{item.letter}</span>
+                      <span class="font-label text-label-sm text-on-surface-variant tabular-nums">
+                        {item.count}
+                      </span>
+                    </span>
+                  )
+                )}
+              </div>
+            </section>
+          ))
+        }
+        <StaticAdSlot variant="mobile" />
+      </div>
+
+      <aside class="md:col-span-4 flex flex-col gap-gutter-lg md:sticky md:top-gutter-xl">
+        <div class="rounded-card bg-surface-container-low border border-outline p-gutter-lg flex flex-col gap-gutter-sm">
+          <h2 class="font-headline text-headline-sm text-on-surface">Other lengths</h2>
+          <div class="grid grid-cols-2 gap-gutter-xs">
+            {[3, 4, 5, 6, 7, 8].map((len) => (
+              <a
+                href={`/words/${len}-letter/`}
+                aria-current={len === hub.length ? 'page' : undefined}
+                class={`min-h-12 px-gutter-md rounded-tile border flex items-center justify-center font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  len === hub.length
+                    ? 'bg-primary text-on-primary border-primary'
+                    : 'bg-surface border-outline text-on-surface hover:border-primary'
+                }`}
+              >
+                {len}-letter
+              </a>
+            ))}
+          </div>
+        </div>
+        <StaticAdSlot variant="desktop-sidebar" />
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

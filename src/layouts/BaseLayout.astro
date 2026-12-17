@@ -1,0 +1,277 @@
+---
+import '../styles/global.css';
+import { Blocks, LayoutGrid, Search, Ellipsis } from '@lucide/astro';
+import BaseHead, { type BaseHeadProps } from '../components/BaseHead.astro';
+import BrandMark from '../components/BrandMark.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+
+export type NavTab = 'unscramble' | 'five-letter' | 'finder' | 'more';
+
+interface Props extends BaseHeadProps {
+  activeTab?: NavTab;
+}
+
+const {
+  title,
+  description,
+  activeTab,
+  ogType,
+  noindex,
+  pageKind,
+  toolName,
+  breadcrumbs,
+  faqs,
+} = Astro.props;
+const pathname = Astro.url.pathname;
+
+const inferredTab: NavTab =
+  activeTab ??
+  (pathname.startsWith('/five-letter')
+    ? 'five-letter'
+    : pathname.startsWith('/finder') || pathname.startsWith('/words')
+      ? 'finder'
+      : pathname.startsWith('/more') ||
+          pathname.startsWith('/about') ||
+          pathname.startsWith('/contact') ||
+          pathname.startsWith('/privacy') ||
+          pathname.startsWith('/terms')
+        ? 'more'
+        : 'unscramble');
+
+const navItems: Array<{ id: NavTab; label: string; srSuffix?: string; href: string }> = [
+  { id: 'unscramble', label: 'Unscramble', href: '/' },
+  { id: 'five-letter', label: '5-Letter', href: '/five-letter/' },
+  { id: 'finder', label: 'Finder', href: '/finder/' },
+  { id: 'more', label: 'More', srSuffix: ' tools', href: '/more/' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      title={title}
+      description={description}
+      ogType={ogType}
+      noindex={noindex}
+      pageKind={pageKind}
+      toolName={toolName}
+      breadcrumbs={breadcrumbs}
+      faqs={faqs}
+    />
+  </head>
+  <body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:min-h-12 focus:px-4 focus:inline-flex focus:items-center focus:rounded-full focus:bg-primary focus:text-on-primary focus:font-label focus:text-label-md"
+    >
+      Skip to main content
+    </a>
+
+    <div class="min-h-dvh w-full max-w-[1440px] mx-auto bg-surface flex flex-col md:flex-row">
+      <!-- Desktop Left Sidebar Navigation (hidden on phone) -->
+      <aside
+        class="hidden md:flex w-64 shrink-0 border-r border-outline bg-surface min-h-screen sticky top-0 self-start flex-col justify-between px-5 py-gutter-xl"
+      >
+        <div class="flex flex-col gap-gutter-xl">
+          <div class="flex items-center justify-between gap-1">
+            <a
+              href="/"
+              class="inline-flex items-center gap-2 min-h-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
+            >
+              <BrandMark size={34} />
+              <span translate="no" class="font-headline text-[19px] leading-[24px] font-semibold text-on-surface tracking-tight">LetterLens</span>
+            </a>
+            <ThemeToggle class="shrink-0" />
+          </div>
+
+          <nav aria-label="Main navigation" class="flex flex-col gap-gutter-sm">
+            {
+              navItems.map((item) => {
+                const isActive = inferredTab === item.id;
+                return (
+                  <a
+                    href={item.href}
+                    aria-current={isActive ? 'page' : undefined}
+                    class={`flex items-center gap-gutter-md min-h-12 px-gutter-md rounded-tile font-label text-label-lg transition-colors duration-tile-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      isActive
+                        ? 'bg-surface-container-low text-primary'
+                        : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
+                    }`}
+                  >
+                    {item.id === 'unscramble' && <Blocks size={22} stroke-width={isActive ? 2.25 : 2} aria-hidden="true" />}
+                    {item.id === 'five-letter' && <LayoutGrid size={22} stroke-width={isActive ? 2.25 : 2} aria-hidden="true" />}
+                    {item.id === 'finder' && <Search size={22} stroke-width={isActive ? 2.25 : 2} aria-hidden="true" />}
+                    {item.id === 'more' && <Ellipsis size={22} stroke-width={isActive ? 2.25 : 2} aria-hidden="true" />}
+                    <span>
+                      {item.label}
+                      {item.srSuffix && <span class="sr-only">{item.srSuffix}</span>}
+                    </span>
+                  </a>
+                );
+              })
+            }
+          </nav>
+        </div>
+
+        <div class="rounded-card bg-surface-container-low border border-outline p-gutter-md flex flex-col gap-gutter-xs">
+          <p class="font-label text-label-md text-on-surface">Free word helper</p>
+          <p class="font-body text-body-sm text-on-surface-variant">
+            Checked against a public-domain word list.
+          </p>
+        </div>
+      </aside>
+
+      <!-- Mobile Top Bar (hidden on desktop) -->
+      <header
+        class="md:hidden sticky top-0 z-30 bg-surface border-b border-outline px-gutter-lg h-16 flex items-center justify-between"
+      >
+        <a
+          href="/"
+          class="inline-flex items-center gap-gutter-sm min-h-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
+        >
+          <BrandMark size={34} />
+          <span translate="no" class="font-headline text-headline-md text-on-surface tracking-tight">LetterLens</span>
+        </a>
+        <ThemeToggle />
+      </header>
+
+      <!-- Main Content Area (16px side padding on mobile, 24px on desktop) -->
+      <main
+        id="main-content"
+        tabindex="-1"
+        class="flex-1 min-w-0 px-gutter-lg md:px-gutter-xl pt-gutter-md md:pt-gutter-xl safe-main-pad focus:outline-none flex flex-col justify-between"
+      >
+        <div>
+          <slot />
+        </div>
+
+        <footer class="max-w-5xl w-full mx-auto mt-gutter-xl pt-gutter-lg pb-gutter-md border-t border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm text-body-sm text-on-surface-variant">
+          <p class="text-pretty">
+            LetterLens &middot; Free English word helper using public-domain ENABLE words.
+          </p>
+          <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-gutter-md gap-y-1">
+            <a href="/words/" class="min-h-12 inline-flex items-center hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+              Word lists
+            </a>
+            <a href="/about/" class="min-h-12 inline-flex items-center hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+              About
+            </a>
+            <a href="/contact/" class="min-h-12 inline-flex items-center hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+              Contact
+            </a>
+            <a href="/privacy/" class="min-h-12 inline-flex items-center hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+              Privacy
+            </a>
+            <a href="/terms/" class="min-h-12 inline-flex items-center hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+              Terms
+            </a>
+          </nav>
+        </footer>
+      </main>
+
+      <!-- Mobile Bottom Tab Bar (hidden on desktop, safe-area inset aware) -->
+      <nav
+        aria-label="Mobile navigation"
+        class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-outline px-gutter-sm pt-gutter-xs safe-tab-bar grid grid-cols-4 gap-gutter-xs"
+      >
+        {
+          navItems.map((item) => {
+            const isActive = inferredTab === item.id;
+            return (
+              <a
+                href={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                class={`flex flex-col items-center justify-center gap-0.5 min-h-12 rounded-tile font-label text-label-sm transition-colors duration-tile-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  isActive
+                    ? 'bg-surface-container-low text-primary'
+                    : 'text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                {item.id === 'unscramble' && <Blocks size={20} stroke-width={isActive ? 2.25 : 2} aria-hidden="true" />}
+                {item.id === 'five-letter' && <LayoutGrid size={20} stroke-width={isActive ? 2.25 : 2} aria-hidden="true" />}
+                {item.id === 'finder' && <Search size={20} stroke-width={isActive ? 2.25 : 2} aria-hidden="true" />}
+                {item.id === 'more' && <Ellipsis size={20} stroke-width={isActive ? 2.25 : 2} aria-hidden="true" />}
+                <span>
+                  {item.label}
+                  {item.srSuffix && <span class="sr-only">{item.srSuffix}</span>}
+                </span>
+              </a>
+            );
+          })
+        }
+      </nav>
+    </div>
+
+    <script>
+      function getEffectiveTheme(): 'light' | 'dark' {
+        const attr = document.documentElement.getAttribute('data-theme');
+        if (attr === 'light' || attr === 'dark') return attr;
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+
+      function syncThemeControls() {
+        const effective = getEffectiveTheme();
+        const attr = document.documentElement.getAttribute('data-theme');
+        const mode = attr === 'light' || attr === 'dark' ? attr : 'system';
+
+        document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+          btn.setAttribute(
+            'aria-label',
+            effective === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+          );
+        });
+
+        document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]').forEach((btn) => {
+          const active = btn.dataset.themeChoice === mode;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.classList.toggle('bg-primary', active);
+          btn.classList.toggle('text-on-primary', active);
+          btn.classList.toggle('text-on-surface-variant', !active);
+          btn.classList.toggle('hover:text-on-surface', !active);
+        });
+      }
+
+      function setThemePreference(pref: 'system' | 'light' | 'dark') {
+        try {
+          if (pref === 'system') {
+            localStorage.removeItem('ll-theme');
+            document.documentElement.removeAttribute('data-theme');
+          } else {
+            localStorage.setItem('ll-theme', pref);
+            document.documentElement.setAttribute('data-theme', pref);
+          }
+        } catch {}
+        syncThemeControls();
+      }
+
+      function bindThemeHandlers() {
+        document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+          if (btn.dataset.bound === 'true') return;
+          btn.dataset.bound = 'true';
+          btn.addEventListener('click', () => {
+            const next = getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+            setThemePreference(next);
+          });
+        });
+
+        document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]').forEach((btn) => {
+          if (btn.dataset.bound === 'true') return;
+          btn.dataset.bound = 'true';
+          btn.addEventListener('click', () => {
+            const choice = btn.dataset.themeChoice;
+            if (choice === 'system' || choice === 'light' || choice === 'dark') {
+              setThemePreference(choice);
+            }
+          });
+        });
+
+        syncThemeControls();
+      }
+
+      bindThemeHandlers();
+      document.addEventListener('astro:page-load', bindThemeHandlers);
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncThemeControls);
+    </script>
+  </body>
+</html>

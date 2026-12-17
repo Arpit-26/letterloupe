@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import UnscrambleTool from '../components/tools/UnscrambleTool';
+---
+
+<BaseLayout
+  title="Anagram Solver | LetterLens"
+  description="Find exact-length English anagrams using all your letters and up to two blank tiles."
+  activeTab="unscramble"
+  ogType="anagram"
+  pageKind="tool"
+  toolName="LetterLens Anagram Solver"
+>
+  <div class="max-w-5xl mx-auto flex flex-col gap-gutter-xl pb-gutter-xl">
+    <header class="flex flex-col gap-gutter-xs pb-gutter-lg border-b border-outline">
+      <h1 class="font-headline text-headline-lg md:text-display-lg text-on-surface text-balance">
+        Anagram solver
+      </h1>
+      <p class="font-body text-body-md md:text-body-lg text-on-surface-variant text-pretty max-w-prose">
+        Enter up to 15 letters (or ? blanks) to see every exact anagram using all your tiles.
+      </p>
+    </header>
+
+    <UnscrambleTool client:load mode="anagram" />
+  </div>
+</BaseLayout>

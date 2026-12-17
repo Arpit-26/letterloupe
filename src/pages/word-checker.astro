@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WordCheckerTool from '../components/tools/WordCheckerTool';
+---
+
+<BaseLayout
+  title="Word Checker — Verify English Words | LetterLens"
+  description="Check instantly whether a word appears in the public-domain ENABLE list of 172,823 English words."
+  activeTab="unscramble"
+  ogType="word-checker"
+  pageKind="tool"
+  toolName="LetterLens Word Checker"
+>
+  <div class="max-w-5xl mx-auto flex flex-col gap-gutter-xl pb-gutter-xl">
+    <header class="flex flex-col gap-gutter-xs pb-gutter-lg border-b border-outline">
+      <h1 class="font-headline text-headline-lg md:text-display-lg text-on-surface text-balance">
+        Word checker
+      </h1>
+      <p class="font-body text-body-md md:text-body-lg text-on-surface-variant text-pretty max-w-prose">
+        Check whether a word is valid in the public-domain ENABLE word list.
+      </p>
+    </header>
+
+    <WordCheckerTool client:load />
+  </div>
+</BaseLayout>

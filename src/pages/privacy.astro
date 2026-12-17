@@ -1,0 +1,65 @@
+---
+import { ChevronRight } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Privacy Policy | LetterLens"
+  description="Read how LetterLens handles local browser storage, offline caching, and advertising disclosures."
+  activeTab="more"
+  ogType="info"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Privacy Policy', path: '/privacy/' },
+  ]}
+>
+  <div class="max-w-3xl mx-auto flex flex-col gap-gutter-xl pb-gutter-xl">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-body-sm text-on-surface-variant">
+      <a href="/" class="hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1">
+        Home
+      </a>
+      <ChevronRight size={16} aria-hidden="true" />
+      <span aria-current="page" class="text-on-surface font-medium">Privacy Policy</span>
+    </nav>
+
+    <header class="flex flex-col gap-gutter-sm">
+      <h1 class="font-headline text-display-lg-mobile md:text-headline-lg text-on-surface text-balance">
+        Privacy Policy
+      </h1>
+      <p class="font-body text-body-sm text-on-surface-variant">
+        Effective date: December 17, 2026
+      </p>
+    </header>
+
+    <section class="flex flex-col gap-gutter-sm">
+      <h2 class="font-headline text-headline-md text-on-surface">1. Local word searches</h2>
+      <p class="font-body text-body-md text-on-surface-variant text-pretty">
+        All letter unscrambling, 5-letter filtering, anagram lookups, and word checks happen locally on your device inside a browser Web Worker. The letters you type are not sent to LetterLens servers.
+      </p>
+    </section>
+
+    <section class="flex flex-col gap-gutter-sm">
+      <h2 class="font-headline text-headline-md text-on-surface">2. Local storage &amp; offline cache</h2>
+      <p class="font-body text-body-md text-on-surface-variant text-pretty">
+        LetterLens stores your selected appearance theme (<code>ll-theme</code>) in browser <code>localStorage</code> and caches public word list assets inside browser Service Worker storage so the app works offline. You can clear this data at any time through your browser settings.
+      </p>
+    </section>
+
+    <section class="flex flex-col gap-gutter-sm">
+      <h2 class="font-headline text-headline-md text-on-surface">3. Hosting &amp; third-party advertising</h2>
+      <p class="font-body text-body-md text-on-surface-variant text-pretty">
+        LetterLens is hosted as a static website on Netlify. Standard server logs (such as IP address and request timestamp) may be processed temporarily by hosting infrastructure for security and delivery. LetterLens reserves clearly labeled ad slots on selected pages; if third-party advertising (such as Google AdSense) is enabled in the future, this policy and appropriate consent notices will describe cookies and personalized-ad opt-out choices before ad scripts load.
+      </p>
+    </section>
+
+    <section class="flex flex-col gap-gutter-sm">
+      <h2 class="font-headline text-headline-md text-on-surface">4. Contact</h2>
+      <p class="font-body text-body-md text-on-surface-variant text-pretty">
+        Questions about this Privacy Policy can be emailed to{' '}
+        <a href="mailto:hello@letterlens.app" class="text-primary underline">
+          hello@letterlens.app
+        </a>.
+      </p>
+    </section>
+  </div>
+</BaseLayout>

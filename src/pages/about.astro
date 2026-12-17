@@ -1,0 +1,145 @@
+---
+import { ChevronRight, ExternalLink, FileText } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { FaqEntry } from '../lib/seo/schema';
+
+const aboutFaqs: FaqEntry[] = [
+  {
+    question: 'What word list does LetterLens use?',
+    answer:
+      'LetterLens checks every lookup against the public-domain ENABLE (Enhanced North American Benchmark Lexicon) list containing 172,823 English words ranging from 2 to 28 letters.',
+  },
+  {
+    question: 'How does LetterLens order words from most common to rare?',
+    answer:
+      'Common-first rankings are computed at build time using the open-source wordfreq package (v3.1.1, Exquisite Corpus data licensed under CC BY-SA 4.0). Words that appear frequently in everyday English sit at the top of each length group, followed by valid lesser-known words sorted A–Z.',
+  },
+  {
+    question: 'Does LetterLens work offline without sending my letters to a server?',
+    answer:
+      'Yes. Word matching runs locally inside your browser using a background Web Worker, and cached word files allow all tools to continue working offline once installed or visited.',
+  },
+];
+---
+
+<BaseLayout
+  title="About LetterLens — Dictionary Data & Attribution"
+  description="Learn how LetterLens matches 172,823 English words locally in your browser and credits ENABLE and wordfreq (CC BY-SA 4.0)."
+  activeTab="more"
+  ogType="info"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'About', path: '/about/' },
+  ]}
+  faqs={aboutFaqs}
+>
+  <div class="max-w-3xl mx-auto flex flex-col gap-gutter-xl pb-gutter-xl">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-body-sm text-on-surface-variant">
+      <a href="/" class="hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1">
+        Home
+      </a>
+      <ChevronRight size={16} aria-hidden="true" />
+      <span aria-current="page" class="text-on-surface font-medium">About</span>
+    </nav>
+
+    <header class="flex flex-col gap-gutter-sm">
+      <h1 class="font-headline text-display-lg-mobile md:text-headline-lg text-on-surface text-balance">
+        About LetterLens
+      </h1>
+      <p class="font-body text-body-lg text-on-surface-variant text-pretty">
+        LetterLens is a free, phone-first English word helper designed for instant lookups. Every word match happens locally in your browser using public-domain and openly licensed word data.
+      </p>
+    </header>
+
+    <section class="rounded-card bg-surface-container-low border border-outline p-gutter-lg flex flex-col gap-gutter-sm">
+      <h2 class="font-headline text-headline-md text-on-surface">Public-domain word list (ENABLE)</h2>
+      <p class="font-body text-body-md text-on-surface-variant text-pretty">
+        LetterLens builds all tools and 444 pattern pages directly from the public-domain ENABLE (Enhanced North American Benchmark Lexicon) list of 172,823 English words. LetterLens is an independent utility and is not affiliated with any commercial word game or publisher.
+      </p>
+    </section>
+
+    <section class="rounded-card bg-surface-container-low border border-outline p-gutter-lg flex flex-col gap-gutter-md">
+      <h2 class="font-headline text-headline-md text-on-surface">
+        Frequency rankings &amp; CC BY-SA 4.0 data
+      </h2>
+      <p class="font-body text-body-md text-on-surface-variant text-pretty">
+        Everyday common-first sorting is powered at build time by{' '}
+        <a
+          href="https://github.com/rspeer/wordfreq"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-primary underline hover:opacity-85"
+        >
+          wordfreq (v3.1.1)
+        </a>{' '}
+        by Robyn Speer (Zenodo DOI: 10.5281/zenodo.7199437). While the <code>wordfreq</code> software library is Apache-2.0 licensed, its Exquisite Corpus frequency data is licensed under{' '}
+        <a
+          href="https://creativecommons.org/licenses/by-sa/4.0/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-primary underline hover:opacity-85"
+        >
+          Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)
+        </a>.
+      </p>
+      <p class="font-body text-body-md text-on-surface-variant text-pretty">
+        In accordance with CC BY-SA 4.0 ShareAlike terms, LetterLens publishes the generated frequency rank file and full source attribution openly:
+      </p>
+      <div class="flex flex-wrap gap-gutter-sm">
+        <a
+          href="/words/ranks.txt"
+          class="inline-flex items-center gap-1.5 min-h-12 px-gutter-lg rounded-full bg-surface border border-outline hover:border-primary font-label text-label-md text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <FileText size={16} aria-hidden="true" />
+          <span>Download ranks.txt (CC BY-SA 4.0)</span>
+        </a>
+        <a
+          href="/words/LICENSE-RANKS.txt"
+          class="inline-flex items-center gap-1.5 min-h-12 px-gutter-lg rounded-full bg-surface border border-outline hover:border-primary font-label text-label-md text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <ExternalLink size={16} aria-hidden="true" />
+          <span>View LICENSE-RANKS.txt</span>
+        </a>
+      </div>
+
+      <h3 class="font-headline text-headline-sm text-on-surface pt-gutter-xs">
+        Attributed corpora in wordfreq
+      </h3>
+      <ul class="list-disc pl-5 flex flex-col gap-1.5 font-body text-body-sm text-on-surface-variant">
+        <li>
+          <strong>Google Books Ngrams &amp; Google Books Syntactic Ngrams</strong> (http://books.google.com/ngrams)
+        </li>
+        <li>
+          <strong>Leeds Internet Corpus</strong> (http://corpus.leeds.ac.uk/list.html)
+        </li>
+        <li>
+          <strong>Wikipedia</strong> (https://www.wikipedia.org)
+        </li>
+        <li>
+          <strong>ParaCrawl</strong> (https://paracrawl.eu)
+        </li>
+        <li>
+          <strong>OPUS OpenSubtitles 2018 &amp; OpenSubtitles.org</strong> (http://opus.nlpl.eu/OpenSubtitles.php, http://www.opensubtitles.org/)
+        </li>
+        <li>
+          <strong>SUBTLEX word frequencies</strong> (SUBTLEX-US, SUBTLEX-UK, SUBTLEX-CH, SUBTLEX-DE, SUBTLEX-NL) by Marc Brysbaert, Emmanuel Keuleers, et al. (http://crr.ugent.be/programs-data/subtitle-frequencies)
+        </li>
+        <li>
+          <strong>NewsCrawl 2014, GlobalVoices, OSCAR, Twitter, and Reddit</strong> multilingual web text collections compiled in Exquisite Corpus
+        </li>
+      </ul>
+    </section>
+
+    <section aria-label="Frequently asked questions" class="flex flex-col gap-gutter-md">
+      <h2 class="font-headline text-headline-md text-on-surface">Frequently asked questions</h2>
+      {
+        aboutFaqs.map((faq) => (
+          <article class="rounded-card bg-surface border border-outline p-gutter-lg flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-headline-sm text-on-surface">{faq.question}</h3>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty">{faq.answer}</p>
+          </article>
+        ))
+      }
+    </section>
+  </div>
+</BaseLayout>

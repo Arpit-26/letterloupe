@@ -1,0 +1,19 @@
+LetterLens Word Frequency Rank Data — Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+
+1. Word List (words/{length}.txt word entries):
+   Derived from ENABLE (Enhanced North American Benchmark Lexicon), which is in the public domain.
+
+2. Frequency Rank Order (ranks.txt and ordinal ranks in {length}.txt):
+   Generated at build time using the wordfreq Python library (code: Apache-2.0; data: CC BY-SA 4.0) by Robyn Speer:
+   https://github.com/rspeer/wordfreq
+   https://creativecommons.org/licenses/by-sa/4.0/
+
+   Only ordinal frequency ranks (1 = most common, no raw corpus counts) are shipped.
+   Per the wordfreq license and documentation, this rank file is published under CC BY-SA 4.0 and credits wordfreq and its underlying sources (Exquisite Corpus):
+   - Wikipedia (https://www.wikipedia.org)
+   - OPUS OpenSubtitles 2018 (http://opus.nlpl.eu/OpenSubtitles.php) and OpenSubtitles (http://www.opensubtitles.org/)
+   - SUBTLEX-US, SUBTLEX-UK, SUBTLEX-CH, SUBTLEX-DE, and SUBTLEX-NL by Marc Brysbaert et al. (http://crr.ugent.be/programs-data/subtitle-frequencies)
+   - Google Books Ngrams and Google Books Syntactic Ngrams (http://books.google.com/ngrams)
+   - The Leeds Internet Corpus (http://corpus.leeds.ac.uk/list.html)
+   - ParaCrawl (https://paracrawl.eu)
+   - NewsCrawl 2014, GlobalVoices, OSCAR, Twitter, and Reddit corpus statistics

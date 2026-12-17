@@ -1,0 +1,88 @@
+/* LetterLens Design Tokens — mirrors ./brand/tokens.css */
+:root {
+  color-scheme: light dark;
+
+  /* Semantic Light Palette (Default) */
+  --ll-primary: #3346E8;
+  --ll-on-primary: #FFFFFF;
+  --ll-primary-edge: #1E2AA6;
+  --ll-surface: #FFFFFF;
+  --ll-on-surface: #17153B;
+  --ll-surface-container-low: #F1F0FF;
+  --ll-on-surface-variant: #5D6178;
+  --ll-outline: #E4E2F5;
+  --ll-tile-edge: #D9D6F5;
+  --ll-tile-edge-strong: #8F89CF;
+  --ll-tangerine: #FF7A2F;
+  --ll-mark-inner: #FFFFFF;
+
+  /* Helper States (5-Letter Helper Only) */
+  --ll-helper-right: #1F7A48;
+  --ll-on-helper-right: #FFFFFF;
+  --ll-helper-wrong: #E2A72E;
+  --ll-on-helper-wrong: #17153B;
+  --ll-helper-miss: #5D6178;
+  --ll-on-helper-miss: #FFFFFF;
+
+  /* Radii */
+  --ll-radius-sm: 8px;
+  --ll-radius-default: 10px;
+  --ll-radius-tile: 14px;
+  --ll-radius-card: 20px;
+  --ll-radius-full: 9999px;
+
+  /* Spacing */
+  --ll-gutter-xs: 4px;
+  --ll-gutter-sm: 8px;
+  --ll-gutter-md: 12px;
+  --ll-gutter-lg: 16px;
+  --ll-gutter-xl: 24px;
+  --ll-section: 32px;
+  --ll-page-margin: 16px;
+
+  /* Motion */
+  --ll-duration-tile-press: 80ms;
+  --ll-duration-surface-enter: 200ms;
+  --ll-duration-surface-exit: 150ms;
+  --ll-ease-tile-press: ease-out;
+  --ll-ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ll-ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ll-primary: #8C99FF;
+  --ll-on-primary: #0F0E26;
+  --ll-primary-edge: #5966CC;
+  --ll-surface: #0F0E26;
+  --ll-on-surface: #EEEDFF;
+  --ll-surface-container-low: #1B1A3D;
+  --ll-on-surface-variant: #B4B2D8;
+  --ll-outline: #2E2C5E;
+  --ll-tile-edge: #2D2B5C;
+  --ll-tile-edge-strong: #8F89CF;
+  --ll-tangerine: #FF9A57;
+  --ll-mark-inner: #1B1A3D;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ll-primary: #8C99FF;
+    --ll-on-primary: #0F0E26;
+    --ll-primary-edge: #5966CC;
+    --ll-surface: #0F0E26;
+    --ll-on-surface: #EEEDFF;
+    --ll-surface-container-low: #1B1A3D;
+    --ll-on-surface-variant: #B4B2D8;
+    --ll-outline: #2E2C5E;
+    --ll-tile-edge: #2D2B5C;
+    --ll-tile-edge-strong: #8F89CF;
+    --ll-tangerine: #FF9A57;
+  --ll-mark-inner: #1B1A3D;
+  }
+}

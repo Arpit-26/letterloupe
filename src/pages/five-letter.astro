@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FiveLetterTool from '../components/tools/FiveLetterTool';
+---
+
+<BaseLayout
+  title="5-Letter Word Helper | LetterLens"
+  description="Filter 5-letter English words using green, amber, and grey tile clues."
+  activeTab="five-letter"
+  ogType="five-letter"
+  pageKind="tool"
+  toolName="LetterLens 5-Letter Word Helper"
+>
+  <div class="max-w-5xl mx-auto flex flex-col gap-gutter-xl pb-gutter-xl">
+    <header class="flex flex-col gap-gutter-xs">
+      <h1 class="font-headline text-headline-lg text-on-surface text-balance">5-letter word helper</h1>
+      <p class="font-body text-body-md md:text-body-lg text-on-surface-variant text-pretty">
+        Type a guess, then tap each tile to set its color.
+      </p>
+    </header>
+
+    <FiveLetterTool client:load />
+  </div>
+</BaseLayout>

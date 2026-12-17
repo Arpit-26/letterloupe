@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FinderTool from '../components/tools/FinderTool';
+---
+
+<BaseLayout
+  title="Word Finder & Pattern Search | LetterLens"
+  description="Find words by starting letter, ending letter, contained letters, length, and wildcard patterns."
+  activeTab="finder"
+  ogType="finder"
+  pageKind="tool"
+  toolName="LetterLens Word Finder"
+>
+  <div class="max-w-5xl mx-auto flex flex-col gap-gutter-xl pb-gutter-xl">
+    <header class="flex flex-col gap-gutter-xs pb-gutter-lg border-b border-outline">
+      <h1 class="font-headline text-headline-lg md:text-display-lg text-on-surface text-balance">
+        Word finder
+      </h1>
+      <p class="font-body text-body-md md:text-body-lg text-on-surface-variant text-pretty max-w-prose">
+        Search English words by starting letter, ending letter, length, or blank-letter patterns.
+      </p>
+    </header>
+
+    <FinderTool client:load />
+  </div>
+</BaseLayout>

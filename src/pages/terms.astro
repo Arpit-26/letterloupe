@@ -1,0 +1,62 @@
+---
+import { ChevronRight } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Terms of Use | LetterLens"
+  description="Read the terms governing use of LetterLens word tools, public-domain dictionary lookups, and CC BY-SA 4.0 rank files."
+  activeTab="more"
+  ogType="info"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Terms of Use', path: '/terms/' },
+  ]}
+>
+  <div class="max-w-3xl mx-auto flex flex-col gap-gutter-xl pb-gutter-xl">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-body-sm text-on-surface-variant">
+      <a href="/" class="hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1">
+        Home
+      </a>
+      <ChevronRight size={16} aria-hidden="true" />
+      <span aria-current="page" class="text-on-surface font-medium">Terms of Use</span>
+    </nav>
+
+    <header class="flex flex-col gap-gutter-sm">
+      <h1 class="font-headline text-display-lg-mobile md:text-headline-lg text-on-surface text-balance">
+        Terms of Use
+      </h1>
+      <p class="font-body text-body-sm text-on-surface-variant">
+        Last updated: December 17, 2026
+      </p>
+    </header>
+
+    <section class="flex flex-col gap-gutter-sm">
+      <h2 class="font-headline text-headline-md text-on-surface">1. Permitted use</h2>
+      <p class="font-body text-body-md text-on-surface-variant text-pretty">
+        LetterLens provides free English word lookup, pattern exploration, and puzzle-practice tools for personal and educational use. Automated scraping that disrupts normal site availability is prohibited.
+      </p>
+    </section>
+
+    <section class="flex flex-col gap-gutter-sm">
+      <h2 class="font-headline text-headline-md text-on-surface">2. Word list &amp; licensing</h2>
+      <p class="font-body text-body-md text-on-surface-variant text-pretty">
+        Word matching relies on the public-domain ENABLE word list. Everyday common-first frequency rankings are published under the{' '}
+        <a href="/words/LICENSE-RANKS.txt" class="text-primary underline">
+          Creative Commons Attribution-ShareAlike 4.0 license
+        </a>{' '}
+        using data derived from <code>wordfreq</code>. Complete source notices are maintained on the{' '}
+        <a href="/about/" class="text-primary underline">
+          About page
+        </a>.
+      </p>
+    </section>
+
+    <section class="flex flex-col gap-gutter-sm">
+      <h2 class="font-headline text-headline-md text-on-surface">3. Independence &amp; disclaimer</h2>
+      <p class="font-body text-body-md text-on-surface-variant text-pretty">
+        LetterLens is an independent utility provided "as is" without warranties of any kind. Different dictionaries vary on valid spellings and proper nouns.
+      </p>
+    </section>
+  </div>
+</BaseLayout>

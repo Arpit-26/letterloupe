@@ -1,0 +1,119 @@
+---
+import { pwaInfo } from 'virtual:pwa-info';
+import { ClientRouter } from 'astro:transitions';
+import {
+  buildPageJsonLd,
+  serializeJsonLd,
+  SITE_NAME,
+  SITE_URL,
+  type BreadcrumbItem,
+  type FaqEntry,
+} from '../lib/seo/schema';
+import type { OgProfileKey } from '../pages/og/[type].png';
+
+export interface BaseHeadProps {
+  title: string;
+  description: string;
+  ogType?: OgProfileKey;
+  noindex?: boolean;
+  pageKind?: 'tool' | 'webpage';
+  toolName?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  faqs?: FaqEntry[];
+}
+
+const {
+  title,
+  description,
+  ogType = 'home',
+  noindex = false,
+  pageKind = 'webpage',
+  toolName,
+  breadcrumbs,
+  faqs,
+} = Astro.props;
+
+const rawPath = Astro.url.pathname;
+const canonicalPath =
+  rawPath === '/' || rawPath.endsWith('/') || /\.[a-z0-9]+$/i.test(rawPath)
+    ? rawPath
+    : `${rawPath}/`;
+const canonicalUrl = new URL(canonicalPath, Astro.site ?? SITE_URL).href;
+const ogImageUrl = new URL(`/og/${ogType}.png`, Astro.site ?? SITE_URL).href;
+
+const jsonLd = buildPageJsonLd({
+  canonicalUrl,
+  title,
+  description,
+  pageKind,
+  toolName,
+  breadcrumbs,
+  faqs,
+});
+---
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta
+  name="robots"
+  content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'}
+/>
+<link rel="canonical" href={canonicalUrl} />
+
+<meta name="theme-color" content="#3346E8" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="apple-touch-icon" href="/icons/icon-192.png" />
+
+<!-- Open Graph -->
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:locale" content="en_US" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={title} />
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+<meta name="twitter:image:alt" content={title} />
+
+<script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
+
+{pwaInfo && <Fragment set:html={pwaInfo.webManifest.linkTag} />}
+{pwaInfo?.registerSW?.scriptTag && <Fragment set:html={pwaInfo.registerSW.scriptTag} />}
+<ClientRouter />
+<script is:inline>
+  (function () {
+    function applyTheme() {
+      try {
+        var saved = localStorage.getItem('ll-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+        }
+      } catch (e) {}
+    }
+    applyTheme();
+    document.addEventListener('astro:after-swap', applyTheme);
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.__llInstallPrompt = e;
+      window.dispatchEvent(new Event('ll-install-prompt'));
+    });
+    window.addEventListener('appinstalled', function () {
+      window.__llInstallPrompt = null;
+      window.dispatchEvent(new Event('ll-app-installed'));
+    });
+  })();
+</script>

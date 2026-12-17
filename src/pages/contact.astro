@@ -1,0 +1,59 @@
+---
+import { ChevronRight, Mail } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Contact LetterLens — Feedback & Support"
+  description="Get in touch with LetterLens to report dictionary issues, accessibility bugs, or feature ideas."
+  activeTab="more"
+  ogType="info"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Contact', path: '/contact/' },
+  ]}
+>
+  <div class="max-w-3xl mx-auto flex flex-col gap-gutter-xl pb-gutter-xl">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-body-sm text-on-surface-variant">
+      <a href="/" class="hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1">
+        Home
+      </a>
+      <ChevronRight size={16} aria-hidden="true" />
+      <span aria-current="page" class="text-on-surface font-medium">Contact</span>
+    </nav>
+
+    <header class="flex flex-col gap-gutter-sm">
+      <h1 class="font-headline text-display-lg-mobile md:text-headline-lg text-on-surface text-balance">
+        Contact LetterLens
+      </h1>
+      <p class="font-body text-body-lg text-on-surface-variant text-pretty">
+        Have a question about a word result, accessibility support, or how LetterLens works? Reach out directly below.
+      </p>
+    </header>
+
+    <section class="rounded-card bg-surface-container-low border border-outline p-gutter-lg flex flex-col gap-gutter-md">
+      <h2 class="font-headline text-headline-md text-on-surface">Direct email</h2>
+      <p class="font-body text-body-md text-on-surface-variant text-pretty">
+        Because LetterLens is a fast static web app with no user accounts or tracking databases, email is the best way to reach us:
+      </p>
+      <div>
+        <a
+          href="mailto:hello@letterlens.app?subject=LetterLens%20Feedback"
+          class="inline-flex items-center gap-2 min-h-12 px-gutter-lg rounded-full bg-primary text-on-primary font-label text-label-md hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        >
+          <Mail size={18} aria-hidden="true" />
+          <span>hello@letterlens.app</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="rounded-card bg-surface border border-outline p-gutter-lg flex flex-col gap-gutter-sm">
+      <h2 class="font-headline text-headline-sm text-on-surface">Helpful details to include</h2>
+      <ul class="list-disc pl-5 flex flex-col gap-1 font-body text-body-md text-on-surface-variant">
+        <li>The tool or page URL (for example, <code>/five-letter/</code> or a <code>/words/</code> list).</li>
+        <li>The letters or pattern you entered.</li>
+        <li>Your browser and operating system if reporting a layout or offline issue.</li>
+      </ul>
+    </section>
+  </div>
+</BaseLayout>

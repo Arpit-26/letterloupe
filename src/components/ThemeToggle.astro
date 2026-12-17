@@ -1,0 +1,23 @@
+---
+import { Moon, Sun } from '@lucide/astro';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  aria-label="Toggle color theme"
+  class={`inline-flex items-center justify-center min-w-12 min-h-12 rounded-full bg-surface text-on-surface border border-outline hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-tile-press cursor-pointer ${className}`}
+>
+  <span class="theme-icon-moon items-center justify-center" aria-hidden="true">
+    <Moon size={22} stroke-width={2} />
+  </span>
+  <span class="theme-icon-sun items-center justify-center" aria-hidden="true">
+    <Sun size={22} stroke-width={2} />
+  </span>
+</button>

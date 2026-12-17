@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroLensIsland from '../components/hero/HeroLensIsland';
+import UnscrambleTool from '../components/tools/UnscrambleTool';
+import { findByPattern } from '../lib/word-engine/matchers';
+import { loadAllWordBucketsSyncDir } from '../lib/word-engine/node-loader';
+
+const buckets = await loadAllWordBucketsSyncDir();
+let totalWords = 0;
+for (const bucket of buckets.values()) {
+  totalWords += bucket.words.length;
+}
+
+const popularLists = [
+  {
+    label: '5-letter words starting with S',
+    href: '/words/5-letter/starting-with-s/',
+    count: findByPattern(buckets, { length: 5, startsWith: 'S' }).total,
+  },
+  {
+    label: '5-letter words ending in E',
+    href: '/words/5-letter/ending-in-e/',
+    count: findByPattern(buckets, { length: 5, endsWith: 'E' }).total,
+  },
+  {
+    label: '5-letter words containing Z',
+    href: '/words/5-letter/containing-z/',
+    count: findByPattern(buckets, { length: 5, contains: 'Z' }).total,
+  },
+  {
+    label: '7-letter words starting with S',
+    href: '/words/7-letter/starting-with-s/',
+    count: findByPattern(buckets, { length: 7, startsWith: 'S' }).total,
+  },
+];
+---
+
+<BaseLayout
+  title="LetterLens — Unscramble Letters & Find Words Fast"
+  description="Type the letters you have and instantly see every English word they make, longest first."
+  activeTab="unscramble"
+  ogType="home"
+  pageKind="tool"
+  toolName="LetterLens Letter Unscrambler"
+>
+  <div class="max-w-5xl mx-auto md:pt-12 pb-gutter-xl flex flex-col gap-section">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-x-gutter-xl gap-y-gutter-lg md:gap-y-gutter-xl items-start">
+      <div class="md:col-span-5 md:col-start-8 md:row-start-1 md:row-span-2 md:self-center">
+        <HeroLensIsland client:idle />
+      </div>
+
+      <div class="md:col-span-7 md:col-start-1 md:row-start-1 flex flex-col gap-gutter-xs md:gap-gutter-md text-center md:text-left">
+        <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+          See every word hiding in your letters
+        </h1>
+        <p class="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose">
+          Type the letters you have and see every word they make.
+        </p>
+      </div>
+
+      <UnscrambleTool client:load mode="unscramble" heroLayout={true} />
+    </div>
+
+    <section aria-label="Popular word lists" class="flex flex-col gap-gutter-sm">
+      <div class="flex items-baseline justify-between gap-gutter-sm">
+        <h2 class="font-headline text-headline-sm text-on-surface">Popular word lists</h2>
+        <div class="flex items-center gap-gutter-md">
+          <a
+            href="/words/"
+            class="min-h-12 inline-flex items-center font-label text-label-md text-primary hover:underline"
+          >
+            All word lists
+          </a>
+          <a
+            href="/word-checker/"
+            class="min-h-12 inline-flex items-center font-label text-label-md text-primary hover:underline"
+          >
+            Word checker
+          </a>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm md:gap-gutter-md">
+        {
+          popularLists.map((item) => (
+            <a
+              href={item.href}
+              class="rounded-card bg-surface-container-low border border-outline px-gutter-lg py-gutter-md min-h-12 flex items-center justify-between gap-gutter-md hover:border-primary transition-colors duration-tile-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <span class="font-label text-label-md text-on-surface">{item.label}</span>
+              <span class="font-label text-label-md text-primary tabular-nums">
+                {item.count.toLocaleString('en-US')}
+              </span>
+            </a>
+          ))
+        }
+      </div>
+      <p class="font-body text-body-sm text-on-surface-variant pt-gutter-xs text-pretty">
+        Every result is checked against ENABLE, a public-domain list of {totalWords.toLocaleString('en-US')} English words.
+      </p>
+    </section>
+  </div>
+</BaseLayout>

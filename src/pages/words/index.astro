@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ChevronRight, ArrowRight } from '@lucide/astro';
+import { getAllPatternDataset } from '../../lib/word-engine/patterns';
+import StaticAdSlot from '../../components/StaticAdSlot.astro';
+
+const dataset = await getAllPatternDataset();
+const popularPatterns = [
+  '5:starting-with:A',
+  '5:starting-with:S',
+  '5:ending-in:E',
+  '5:containing:Z',
+  '6:starting-with:C',
+  '7:starting-with:S',
+]
+  .map((key) => dataset.pagesByKey.get(key))
+  .filter((p): p is NonNullable<typeof p> => Boolean(p));
+---
+
+<BaseLayout
+  title="Word Lists by Length & Letter (3–8 Letters) | LetterLens"
+  description={`Browse ${dataset.pages.length} organized English word lists across 3 to 8 letters by starting, ending, and contained letter from the ENABLE list.`}
+  activeTab="finder"
+  ogType="pattern"
+  pageKind="webpage"
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Words', path: '/words/' },
+  ]}
+>
+  <div class="max-w-5xl mx-auto flex flex-col gap-gutter-xl pb-gutter-xl">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-body-sm text-on-surface-variant">
+      <a href="/" class="hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1">
+        Home
+      </a>
+      <ChevronRight size={16} aria-hidden="true" />
+      <span aria-current="page" class="text-on-surface font-medium">Words</span>
+    </nav>
+
+    <header class="flex flex-col gap-gutter-sm">
+      <h1 class="font-headline text-display-lg-mobile md:text-headline-lg text-on-surface text-balance">
+        Word lists by length &amp; letter
+      </h1>
+      <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+        Explore {dataset.pages.length} curated pattern guides covering{' '}
+        {dataset.totalWordsAcrossLengths.toLocaleString('en-US')} English words from 3 to 8 letters, sorted common-first and grouped A–Z.
+      </p>
+    </header>
+
+    <section aria-label="Word lengths 3 to 8" class="flex flex-col gap-gutter-md">
+      <h2 class="font-headline text-headline-sm text-on-surface">Browse by word length</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+        {
+          dataset.lengthHubs.map((hub) => (
+            <a
+              href={hub.url}
+              class="rounded-card bg-surface-container-low border border-outline p-gutter-lg min-h-16 flex flex-col justify-between gap-gutter-sm hover:border-primary transition-colors duration-tile-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <div class="flex items-baseline justify-between gap-gutter-sm">
+                <h3 class="font-headline text-headline-md text-on-surface">
+                  {hub.length}-letter words
+                </h3>
+                <span class="font-label text-label-md text-primary tabular-nums">
+                  {hub.totalInLength.toLocaleString('en-US')}
+                </span>
+              </div>
+              <div class="flex items-center justify-between text-body-sm text-on-surface-variant">
+                <span>{hub.pageCount} A–Z pattern lists</span>
+                <ArrowRight size={16} class="text-primary" aria-hidden="true" />
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section aria-label="Popular word patterns" class="flex flex-col gap-gutter-md">
+      <div class="flex items-baseline justify-between gap-gutter-sm">
+        <h2 class="font-headline text-headline-sm text-on-surface">Popular lists</h2>
+        <a
+          href="/finder/"
+          class="min-h-12 inline-flex items-center font-label text-label-md text-primary hover:underline"
+        >
+          Custom Finder
+        </a>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm">
+        {
+          popularPatterns.map((p) => (
+            <a
+              href={p.url}
+              class="rounded-card bg-surface border border-outline px-gutter-lg py-gutter-md min-h-12 flex items-center justify-between gap-gutter-md hover:border-primary transition-colors duration-tile-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <span class="font-label text-label-md text-on-surface">{p.h1}</span>
+              <span class="font-label text-label-md text-primary tabular-nums">
+                {p.totalWords.toLocaleString('en-US')}
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <StaticAdSlot variant="mobile" />
+  </div>
+</BaseLayout>

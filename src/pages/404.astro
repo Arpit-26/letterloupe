@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { Blocks, LayoutGrid, Search, BookOpen } from '@lucide/astro';
+---
+
+<BaseLayout
+  title="Page Not Found (404) | LetterLens"
+  description="The page you requested could not be found. Jump back into Unscramble, 5-Letter Helper, Word Finder, or browse word lists."
+  ogType="home"
+  noindex={true}
+>
+  <div class="max-w-3xl mx-auto py-gutter-xl flex flex-col gap-gutter-xl">
+    <header class="flex flex-col gap-gutter-sm">
+      <p class="font-label text-label-md uppercase tracking-wider text-primary">404 error</p>
+      <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+        We couldn&rsquo;t find that page
+      </h1>
+      <p class="font-body text-body-lg text-on-surface-variant text-pretty">
+        Check the web address or jump straight into one of the LetterLens word tools below.
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+      <a
+        href="/"
+        class="rounded-card bg-surface-container-low border border-outline p-gutter-lg min-h-16 flex items-center gap-gutter-md hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <Blocks size={22} class="text-primary shrink-0" aria-hidden="true" />
+        <div>
+          <h2 class="font-label text-label-lg text-on-surface">Unscramble letters</h2>
+          <p class="font-body text-body-sm text-on-surface-variant">Find words from your rack</p>
+        </div>
+      </a>
+
+      <a
+        href="/five-letter/"
+        class="rounded-card bg-surface-container-low border border-outline p-gutter-lg min-h-16 flex items-center gap-gutter-md hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <LayoutGrid size={22} class="text-primary shrink-0" aria-hidden="true" />
+        <div>
+          <h2 class="font-label text-label-lg text-on-surface">5-letter helper</h2>
+          <p class="font-body text-body-sm text-on-surface-variant">Filter by tile color clues</p>
+        </div>
+      </a>
+
+      <a
+        href="/finder/"
+        class="rounded-card bg-surface-container-low border border-outline p-gutter-lg min-h-16 flex items-center gap-gutter-md hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <Search size={22} class="text-primary shrink-0" aria-hidden="true" />
+        <div>
+          <h2 class="font-label text-label-lg text-on-surface">Word finder</h2>
+          <p class="font-body text-body-sm text-on-surface-variant">Match starts, ends &amp; patterns</p>
+        </div>
+      </a>
+
+      <a
+        href="/words/"
+        class="rounded-card bg-surface-container-low border border-outline p-gutter-lg min-h-16 flex items-center gap-gutter-md hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <BookOpen size={22} class="text-primary shrink-0" aria-hidden="true" />
+        <div>
+          <h2 class="font-label text-label-lg text-on-surface">Browse A–Z word lists</h2>
+          <p class="font-body text-body-sm text-on-surface-variant">444 pattern lists for 3–8 letters</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</BaseLayout>

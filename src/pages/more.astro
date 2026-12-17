@@ -1,0 +1,182 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import InstallAppCard from '../components/tools/InstallAppCard';
+import {
+  Blocks,
+  LayoutGrid,
+  Search,
+  ChevronRight,
+  Contrast,
+  Shuffle,
+  CircleCheck,
+  BookOpen,
+} from '@lucide/astro';
+---
+
+<BaseLayout
+  title="More Tools, Theme & App Install | LetterLens"
+  description="Switch between System, Light, and Dark appearance, explore all LetterLens word tools, or add LetterLens to your home screen."
+  activeTab="more"
+  ogType="more"
+  pageKind="webpage"
+>
+  <div class="max-w-5xl mx-auto flex flex-col gap-gutter-xl pb-gutter-xl">
+    <header class="flex flex-col gap-gutter-xs">
+      <h1 class="font-headline text-headline-lg text-on-surface text-balance">
+        More tools &amp; app install
+      </h1>
+      <p class="font-body text-body-md md:text-body-lg text-on-surface-variant text-pretty">
+        Browse all LetterLens word tools or add LetterLens to your device.
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
+      <div class="md:col-span-7 flex flex-col gap-gutter-xl">
+        <section aria-label="Word tools" class="flex flex-col gap-gutter-sm md:gap-gutter-md">
+          <h2 class="font-headline text-headline-sm text-on-surface">All tools</h2>
+          <div class="grid grid-cols-1 gap-gutter-sm">
+            <a
+              href="/"
+              class="rounded-card bg-surface border border-outline p-gutter-lg min-h-16 flex items-center justify-between gap-gutter-md hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-tile-press"
+            >
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-11 h-11 rounded-tile bg-surface-container-low text-primary flex items-center justify-center shrink-0">
+                  <Blocks size={22} aria-hidden="true" />
+                </span>
+                <div>
+                  <h3 class="font-label text-label-lg text-on-surface">Unscramble</h3>
+                  <p class="font-body text-body-sm text-on-surface-variant">See every word your letters make, longest first</p>
+                </div>
+              </div>
+              <ChevronRight size={20} class="text-on-surface-variant shrink-0" aria-hidden="true" />
+            </a>
+
+            <a
+              href="/five-letter/"
+              class="rounded-card bg-surface border border-outline p-gutter-lg min-h-16 flex items-center justify-between gap-gutter-md hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-tile-press"
+            >
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-11 h-11 rounded-tile bg-surface-container-low text-primary flex items-center justify-center shrink-0">
+                  <LayoutGrid size={22} aria-hidden="true" />
+                </span>
+                <div>
+                  <h3 class="font-label text-label-lg text-on-surface">5-letter helper</h3>
+                  <p class="font-body text-body-sm text-on-surface-variant">Filter 5-letter guesses by color clues</p>
+                </div>
+              </div>
+              <ChevronRight size={20} class="text-on-surface-variant shrink-0" aria-hidden="true" />
+            </a>
+
+            <a
+              href="/finder/"
+              class="rounded-card bg-surface border border-outline p-gutter-lg min-h-16 flex items-center justify-between gap-gutter-md hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-tile-press"
+            >
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-11 h-11 rounded-tile bg-surface-container-low text-primary flex items-center justify-center shrink-0">
+                  <Search size={22} aria-hidden="true" />
+                </span>
+                <div>
+                  <h3 class="font-label text-label-lg text-on-surface">Word finder</h3>
+                  <p class="font-body text-body-sm text-on-surface-variant">Browse by starting letter, ending, or pattern</p>
+                </div>
+              </div>
+              <ChevronRight size={20} class="text-on-surface-variant shrink-0" aria-hidden="true" />
+            </a>
+
+            <a
+              href="/anagram/"
+              class="rounded-card bg-surface border border-outline p-gutter-lg min-h-16 flex items-center justify-between gap-gutter-md hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-tile-press"
+            >
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-11 h-11 rounded-tile bg-surface-container-low text-primary flex items-center justify-center shrink-0">
+                  <Shuffle size={22} aria-hidden="true" />
+                </span>
+                <div>
+                  <h3 class="font-label text-label-lg text-on-surface">Anagram solver</h3>
+                  <p class="font-body text-body-sm text-on-surface-variant">Find exact-length anagrams using all your tiles</p>
+                </div>
+              </div>
+              <ChevronRight size={20} class="text-on-surface-variant shrink-0" aria-hidden="true" />
+            </a>
+
+            <a
+              href="/word-checker/"
+              class="rounded-card bg-surface border border-outline p-gutter-lg min-h-16 flex items-center justify-between gap-gutter-md hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-tile-press"
+            >
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-11 h-11 rounded-tile bg-surface-container-low text-primary flex items-center justify-center shrink-0">
+                  <CircleCheck size={22} aria-hidden="true" />
+                </span>
+                <div>
+                  <h3 class="font-label text-label-lg text-on-surface">Word checker</h3>
+                  <p class="font-body text-body-sm text-on-surface-variant">Verify any word against the ENABLE list</p>
+                </div>
+              </div>
+              <ChevronRight size={20} class="text-on-surface-variant shrink-0" aria-hidden="true" />
+            </a>
+
+            <a
+              href="/words/"
+              class="rounded-card bg-surface border border-outline p-gutter-lg min-h-16 flex items-center justify-between gap-gutter-md hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-tile-press"
+            >
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-11 h-11 rounded-tile bg-surface-container-low text-primary flex items-center justify-center shrink-0">
+                  <BookOpen size={22} aria-hidden="true" />
+                </span>
+                <div>
+                  <h3 class="font-label text-label-lg text-on-surface">Word lists A–Z</h3>
+                  <p class="font-body text-body-sm text-on-surface-variant">Browse 444 pattern lists for 3 to 8 letters</p>
+                </div>
+              </div>
+              <ChevronRight size={20} class="text-on-surface-variant shrink-0" aria-hidden="true" />
+            </a>
+          </div>
+        </section>
+
+        <section aria-label="Settings and info" class="flex flex-col gap-gutter-sm">
+          <h2 class="font-headline text-headline-sm text-on-surface">Settings &amp; info</h2>
+          <div class="rounded-card bg-surface border border-outline p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-sm md:gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <Contrast size={22} class="text-on-surface-variant" aria-hidden="true" />
+              <span class="font-label text-label-lg text-on-surface">Theme</span>
+            </div>
+            <div
+              role="group"
+              aria-label="Theme"
+              class="grid grid-cols-3 md:inline-flex gap-1 p-1 rounded-full bg-surface-container-low border border-outline"
+            >
+              <button
+                type="button"
+                data-theme-choice="system"
+                aria-pressed="true"
+                class="min-h-12 px-gutter-md md:px-gutter-lg rounded-full bg-primary text-on-primary font-label text-label-md transition-colors duration-tile-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+              >
+                System
+              </button>
+              <button
+                type="button"
+                data-theme-choice="light"
+                aria-pressed="false"
+                class="min-h-12 px-gutter-md md:px-gutter-lg rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-tile-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+              >
+                Light
+              </button>
+              <button
+                type="button"
+                data-theme-choice="dark"
+                aria-pressed="false"
+                class="min-h-12 px-gutter-md md:px-gutter-lg rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-tile-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+              >
+                Dark
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="md:col-span-5">
+        <InstallAppCard client:load />
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
