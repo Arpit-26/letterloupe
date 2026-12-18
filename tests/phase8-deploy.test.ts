@@ -38,7 +38,7 @@ describe('Phase 7 Cloudflare deployment configuration and readiness', () => {
       expect(headers).toContain('Referrer-Policy: strict-origin-when-cross-origin');
       expect(headers).toContain('Permissions-Policy: camera=(), microphone=(), geolocation=()');
       expect(headers).toContain('Strict-Transport-Security:');
-      expect(headers).toContain("Content-Security-Policy: object-src 'none'; base-uri 'self'; form-action 'self'");
+      expect(headers).toContain("Content-Security-Policy: object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co");
       expect(headers).not.toContain('default-src');
       expect(headers).not.toContain('script-src');
     }

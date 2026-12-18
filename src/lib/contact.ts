@@ -1,3 +1,27 @@
+export const DEFAULT_FORM_ENDPOINT = 'https://formsubmit.co/bhardwajarpit79@gmail.com';
+
+const metaEnv =
+  typeof import.meta !== 'undefined'
+    ? (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env
+    : undefined;
+
+export function getFormEndpoint(): string {
+  const configured = (
+    metaEnv?.PUBLIC_FORM_ENDPOINT ??
+    (typeof process !== 'undefined' ? process.env?.PUBLIC_FORM_ENDPOINT : undefined) ??
+    ''
+  ).trim();
+  return configured || DEFAULT_FORM_ENDPOINT;
+}
+
+export function resolveAjaxFormEndpoint(endpoint: string): string {
+  const trimmed = endpoint.trim();
+  if (trimmed.startsWith('https://formsubmit.co/') && !trimmed.startsWith('https://formsubmit.co/ajax/')) {
+    return trimmed.replace('https://formsubmit.co/', 'https://formsubmit.co/ajax/');
+  }
+  return trimmed;
+}
+
 export const CONTACT_TOPICS = [
   'Report a problem',
   'A word is wrong or missing',

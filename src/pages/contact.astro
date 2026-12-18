@@ -2,12 +2,9 @@
 import { ChevronRight } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactForm from '../components/tools/ContactForm';
+import { getFormEndpoint } from '../lib/contact';
 
-const formEndpoint = (
-  import.meta.env.PUBLIC_FORM_ENDPOINT ??
-  (typeof process !== 'undefined' ? process.env?.PUBLIC_FORM_ENDPOINT : '') ??
-  ''
-).trim();
+const formEndpoint = getFormEndpoint();
 
 const formAccessKey = (
   import.meta.env.PUBLIC_FORM_ACCESS_KEY ??

@@ -84,7 +84,7 @@ export function getToolGuides(
           { letter: 'E', state: 'miss' },
         ],
       ],
-      'az'
+      'common'
     );
     const cranePreview = craneFiltered.words.slice(0, 3).join(', ');
 
@@ -148,7 +148,7 @@ export function getToolGuides(
         summarySentence:
           'This helper narrows all valid 5-letter English words using green exact-position matches, yellow misplaced-letter clues, and grey excluded-letter clues.',
         exampleTitle: 'Worked example: CRANE clue set',
-        exampleBody: `Suppose you enter CRANE across all ${fiveLetterCount.toLocaleString('en-US')} five-letter ENABLE words, mark R green in slot 2, mark A yellow, and leave C, N, and E grey. Exact letter-count filtering immediately narrows the dictionary to ${craneFiltered.total} matching words, beginning alphabetically with ${cranePreview}.`,
+        exampleBody: `Suppose you enter CRANE across all ${fiveLetterCount.toLocaleString('en-US')} five-letter ENABLE words, mark R green in slot 2, mark A yellow, and leave C, N, and E grey. Exact letter-count filtering immediately narrows the dictionary to ${craneFiltered.total} matching words, led by common words such as ${cranePreview}.`,
         stepsHeading: 'How to narrow 5-letter answers in three steps',
         steps: [
           'Type any five-letter guess using your physical keyboard or the on-screen letter keys.',

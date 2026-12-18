@@ -69,10 +69,10 @@ const stats = await getEnableWordStats();
                   <td class="px-gutter-md py-gutter-sm tabular-nums">{row.count.toLocaleString('en-US')}</td>
                   <td class="px-gutter-md py-gutter-sm tabular-nums text-on-surface-variant">{row.pctOfTotal}%</td>
                   <td class="px-gutter-md py-gutter-sm tabular-nums">
-                    <strong>{row.topFirstLetter}</strong> ({row.topFirstCount.toLocaleString('en-US')})
+                    <strong>{row.topFirstLetters.join(', ')}</strong> ({row.topFirstCount.toLocaleString('en-US')})
                   </td>
                   <td class="px-gutter-md py-gutter-sm tabular-nums">
-                    <strong>{row.topLastLetter}</strong> ({row.topLastCount.toLocaleString('en-US')})
+                    <strong>{row.topLastLetters.join(', ')}</strong> ({row.topLastCount.toLocaleString('en-US')})
                   </td>
                 </tr>
               ))

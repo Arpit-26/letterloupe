@@ -3,6 +3,7 @@ import {
   buildContactSubject,
   CONTACT_MESSAGE_MAX,
   CONTACT_TOPICS,
+  resolveAjaxFormEndpoint,
   resolveTopicParam,
   validateContactFields,
   validateEmailField,
@@ -142,6 +143,8 @@ export default function ContactForm({ endpoint, accessKey = '' }: ContactFormPro
       formData.set('message', message);
       formData.set('subject', subjectValue);
       formData.set('_subject', subjectValue);
+      formData.set('_template', 'table');
+      formData.set('_replyto', email.trim());
       formData.set('from_name', 'LetterLoupe contact form');
       formData.set('browser', clientEnv.browser);
       formData.set('screen_size', clientEnv.screenSize);
@@ -149,7 +152,7 @@ export default function ContactForm({ endpoint, accessKey = '' }: ContactFormPro
         formData.set('access_key', accessKey);
       }
 
-      const resp = await fetch(endpoint, {
+      const resp = await fetch(resolveAjaxFormEndpoint(endpoint), {
         method: 'POST',
         body: formData,
         headers: {
@@ -160,8 +163,8 @@ export default function ContactForm({ endpoint, accessKey = '' }: ContactFormPro
       let jsonSuccess = true;
       const ct = resp.headers.get('content-type') || '';
       if (ct.includes('application/json')) {
-        const body = (await resp.json().catch(() => null)) as { success?: boolean } | null;
-        if (body && body.success === false) {
+        const body = (await resp.json().catch(() => null)) as { success?: boolean | string } | null;
+        if (body && (body.success === false || body.success === 'false')) {
           jsonSuccess = false;
         }
       }
@@ -399,6 +402,8 @@ export default function ContactForm({ endpoint, accessKey = '' }: ContactFormPro
         {accessKey ? <input type="hidden" name="access_key" value={accessKey} /> : null}
         <input type="hidden" name="subject" value={subjectValue} />
         <input type="hidden" name="_subject" value={subjectValue} />
+        <input type="hidden" name="_template" value="table" />
+        <input type="hidden" name="_replyto" value={email.trim()} />
         <input type="hidden" name="from_name" value="LetterLoupe contact form" />
         <input type="hidden" name="browser" value={clientEnv.browser} />
         <input type="hidden" name="screen_size" value={clientEnv.screenSize} />

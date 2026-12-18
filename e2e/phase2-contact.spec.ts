@@ -38,22 +38,28 @@ test.describe('Phase 2 contact form & report-a-problem workflow', () => {
     }
 
     const endpoint = await page.locator('form').getAttribute('action');
+    expect(endpoint).toBe('https://formsubmit.co/bhardwajarpit79@gmail.com');
+    await expect(page.locator('body')).not.toContainText('bhardwajarpit79@gmail.com');
     if (!endpoint) {
       await expect(page.getByText("The contact form isn't connected yet")).toBeVisible();
       await expect(page.getByRole('button', { name: /Send message/i })).toBeDisabled();
       return;
     }
 
-    // Interactive tests when PUBLIC_FORM_ENDPOINT is configured
+    const routePattern = endpoint.startsWith('https://formsubmit.co/')
+      ? 'https://formsubmit.co/**'
+      : endpoint;
+
+    // Interactive tests when endpoint is configured
     let postCount = 0;
     let lastBody = '';
-    await page.route(endpoint, async (route) => {
+    await page.route(routePattern, async (route) => {
       postCount++;
       lastBody = route.request().postData() ?? '';
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ success: true }),
+        body: JSON.stringify({ success: 'true' }),
       });
     });
 
@@ -95,12 +101,15 @@ test.describe('Phase 2 contact form & report-a-problem workflow', () => {
     expect(postCount).toBe(1);
     expect(lastBody).toContain('tester@example.com');
     expect(lastBody).toContain('LetterLoupe: Review or feedback');
-    expect(lastBody).toContain('access_key');
+    expect(lastBody).toContain('table');
+    if (process.env.PUBLIC_FORM_ACCESS_KEY) {
+      expect(lastBody).toContain('access_key');
+    }
     await expect(page.locator('#cf-email')).toHaveValue('');
 
     // Network failure preserves typed inputs
-    await page.unroute(endpoint);
-    await page.route(endpoint, async (route) => {
+    await page.unroute(routePattern);
+    await page.route(routePattern, async (route) => {
       await route.fulfill({ status: 500, body: 'Server Error' });
     });
     await page.getByLabel(/Your email/i).fill('keep@example.com');

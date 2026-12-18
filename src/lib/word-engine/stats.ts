@@ -8,8 +8,10 @@ export interface LengthStatsRow {
   count: number;
   pctOfTotal: string;
   topFirstLetter: string;
+  topFirstLetters: string[];
   topFirstCount: number;
   topLastLetter: string;
+  topLastLetters: string[];
   topLastCount: number;
 }
 
@@ -33,16 +35,19 @@ export interface EnableWordStats {
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const statsCache = new Map<string, Promise<EnableWordStats>>();
 
-function topLetterFromCounts(counts: Map<string, number>): { letter: string; count: number } {
-  let bestLetter = '';
+function topLettersFromCounts(counts: Map<string, number>): { letters: string[]; count: number } {
+  let bestLetters: string[] = [];
   let bestCount = -1;
   for (const [ch, count] of counts.entries()) {
-    if (count > bestCount || (count === bestCount && ch < bestLetter)) {
-      bestLetter = ch;
+    if (count > bestCount) {
+      bestLetters = [ch];
       bestCount = count;
+    } else if (count === bestCount) {
+      bestLetters.push(ch);
     }
   }
-  return { letter: bestLetter, count: Math.max(bestCount, 0) };
+  bestLetters.sort();
+  return { letters: bestLetters, count: Math.max(bestCount, 0) };
 }
 
 export function getEnableWordStats(
@@ -90,17 +95,19 @@ export function getEnableWordStats(
         }
       }
 
-      const topFirst = topLetterFromCounts(byFirst);
-      const topLast = topLetterFromCounts(byLast);
+      const topFirst = topLettersFromCounts(byFirst);
+      const topLast = topLettersFromCounts(byLast);
       const pct = (words.length / totalWords) * 100;
 
       lengthRows.push({
         length: len,
         count: words.length,
         pctOfTotal: pct >= 1 ? pct.toFixed(1) : pct.toFixed(2),
-        topFirstLetter: topFirst.letter,
+        topFirstLetter: topFirst.letters.join(', '),
+        topFirstLetters: topFirst.letters,
         topFirstCount: topFirst.count,
-        topLastLetter: topLast.letter,
+        topLastLetter: topLast.letters.join(', '),
+        topLastLetters: topLast.letters,
         topLastCount: topLast.count,
       });
     }

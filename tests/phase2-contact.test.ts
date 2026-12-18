@@ -58,12 +58,14 @@ describe('Phase 2 contact form validation, metadata, and report links', () => {
     expect(contactHtml).toContain('name="subject"');
     expect(contactHtml).toContain('name="_subject"');
     expect(contactHtml).toContain('value="LetterLoupe contact form"');
+    expect(contactHtml).toContain('action="https://formsubmit.co/bhardwajarpit79@gmail.com"');
+    expect(contactHtml).toContain('name="_template"');
+    expect(contactHtml).toContain('value="table"');
+    expect(contactHtml).toContain('name="_replyto"');
+    const visibleText = contactHtml.replace(/<[^>]+>/g, ' ');
+    expect(visibleText).not.toContain('bhardwajarpit79@gmail.com');
     expect(contactHtml).toContain('We use your email only to reply. Messages are delivered by our form service.');
     expect(contactHtml).toMatch(/href="\/privacy\/"[^>]*>Privacy Policy<\/a>/);
-
-    if (!process.env.PUBLIC_FORM_ENDPOINT) {
-      expect(contactHtml).toContain("The contact form isn&#x27;t connected yet");
-    }
 
     const pagesNeedingReport = [
       { file: 'index.html', expectedHref: '/contact/?topic=problem&amp;page=%2F' },

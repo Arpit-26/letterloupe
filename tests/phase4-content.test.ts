@@ -43,6 +43,9 @@ describe('Phase 4 editorial tool guides, pattern FAQ wording, h3 headings, and /
     const homeHtml = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8');
     expect(homeHtml).toContain('237 words');
     expect(homeHtml).toContain('9 seven-letter words');
+
+    const fiveLetterHtml = fs.readFileSync(path.join(DIST_DIR, 'five-letter/index.html'), 'utf8');
+    expect(fiveLetterHtml).toContain('TRIAL, BROAD, ARROW');
   });
 
   it('uses "The most common last letter is" FAQ copy and h3 headings for Second letter groups', () => {
@@ -65,8 +68,13 @@ describe('Phase 4 editorial tool guides, pattern FAQ wording, h3 headings, and /
     expect(stats.qWithoutUWords.length).toBeGreaterThan(20);
     expect(stats.qWithoutUWords).toContain('QAT');
 
+    const threeLetterRow = stats.lengthRows.find((r) => r.length === 3);
+    expect(threeLetterRow?.topLastLetters).toEqual(['E', 'T']);
+    expect(threeLetterRow?.topLastCount).toBe(84);
+
     const statsHtml = fs.readFileSync(path.join(DIST_DIR, 'word-stats/index.html'), 'utf8');
     expect(statsHtml).toContain('172,823');
+    expect(statsHtml).toContain('E, T');
     expect(statsHtml).toContain('<time datetime="');
     expect(statsHtml).toContain(`Words with Q but no U (${stats.qWithoutUWords.length})`);
     expect(statsHtml).toContain('QAT');

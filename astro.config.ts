@@ -9,6 +9,7 @@ import { getSiteUrl, SITE_NAME } from './src/lib/site';
 import { getLastModIsoForUrl } from './src/lib/seo/sitemap-lastmod';
 import { buildAdsTxtLine } from './src/lib/ads';
 import { buildCloudflareHeadersFile } from './src/lib/security/headers';
+import { getFormEndpoint } from './src/lib/contact';
 
 const loadedEnv = loadEnv(process.env.NODE_ENV || 'production', process.cwd(), 'PUBLIC_');
 for (const key of [
@@ -60,7 +61,7 @@ export default defineConfig({
       name: 'letterloupe-build-env-check',
       hooks: {
         'astro:build:start': ({ logger }) => {
-          const formEndpoint = (process.env.PUBLIC_FORM_ENDPOINT || '').trim();
+          const formEndpoint = getFormEndpoint();
           if (!formEndpoint) {
             logger.warn(
               'PUBLIC_FORM_ENDPOINT is empty; /contact/ form is rendered disabled.'
@@ -76,7 +77,7 @@ export default defineConfig({
           }
         },
         'astro:build:done': ({ dir }) => {
-          const formEndpoint = (process.env.PUBLIC_FORM_ENDPOINT || '').trim();
+          const formEndpoint = getFormEndpoint();
           fs.writeFileSync(
             new URL('_headers', dir),
             buildCloudflareHeadersFile(formEndpoint),
