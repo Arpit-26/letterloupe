@@ -1,7 +1,7 @@
 ---
 import { ChevronRight, ExternalLink, FileText } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { LAUNCH_DATE, MAKER_LOCATION, MAKER_NAME } from '../data/site';
+import { LAUNCH_DATE, LINKEDIN_URL, MAKER_LOCATION, MAKER_NAME } from '../data/site';
 import type { FaqEntry } from '../lib/seo/schema';
 
 const LAST_UPDATED_ISO = '2026-12-18';
@@ -14,7 +14,6 @@ const formatUtcDate = (isoDate: string) =>
   });
 const launchDateFormatted = formatUtcDate(LAUNCH_DATE);
 const lastUpdatedFormatted = formatUtcDate(LAST_UPDATED_ISO);
-const makerName = MAKER_NAME.trim();
 
 const aboutFaqs: FaqEntry[] = [
   {
@@ -60,26 +59,32 @@ const aboutFaqs: FaqEntry[] = [
         About LetterLoupe
       </h1>
       <p class="font-body text-body-lg text-on-surface-variant text-pretty">
-        LetterLoupe is a free, phone-first English word helper designed for instant lookups. Every word match happens locally in your browser using public-domain and openly licensed word data.
+        LetterLoupe is a free, phone-first English word helper built for instant, distraction-free lookups. It brings together a letter unscrambler, a 5-letter clue filter, a pattern finder, an anagram solver, a word checker, and 444 browsable A–Z word lists—all running locally in your browser without sending your searches to a server.
       </p>
     </header>
 
     <section class="rounded-card bg-surface-container-low border border-outline p-gutter-lg flex flex-col gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-on-surface">Who makes LetterLoupe</h2>
-      {makerName && makerName.toLowerCase() !== 'letterloupe' ? (
-        <p class="font-body text-body-md text-on-surface-variant text-pretty">
-          LetterLoupe is built and maintained by {makerName}.
-        </p>
-      ) : null}
       <p class="font-body text-body-md text-on-surface-variant text-pretty">
-        {makerName.toLowerCase() === 'letterloupe'
-          ? `LetterLoupe is built and maintained by the ${makerName} team in ${MAKER_LOCATION}, launched on `
-          : `LetterLoupe is an independent project run from ${MAKER_LOCATION}, launched on `}
-        <time datetime={LAUNCH_DATE}>{launchDateFormatted}</time>. If you spot a wrong or missing word,{' '}
+        LetterLoupe is built and maintained by <strong>{MAKER_NAME}</strong>, a software developer from {MAKER_LOCATION} who is always trying to build fast, practical, and impactful tools for everyday users.
+      </p>
+      <p class="font-body text-body-md text-on-surface-variant text-pretty">
+        Launched on <time datetime={LAUNCH_DATE}>{launchDateFormatted}</time>, LetterLoupe is designed to stay lightweight, accessible, and offline-ready on both phones and desktops. If you spot a wrong or missing word,{' '}
         <a href="/contact/?topic=problem" class="text-primary underline hover:opacity-85">
           report it via the contact form
         </a>.
       </p>
+      <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+        <a
+          href={LINKEDIN_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 min-h-12 px-gutter-lg rounded-full bg-surface border border-outline hover:border-primary font-label text-label-md text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <ExternalLink size={16} aria-hidden="true" />
+          <span>Connect on LinkedIn</span>
+        </a>
+      </div>
       <p class="font-label text-label-sm text-on-surface-variant">
         Last updated: <time datetime={LAST_UPDATED_ISO}>{lastUpdatedFormatted}</time>
       </p>

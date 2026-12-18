@@ -4,6 +4,7 @@ import { Blocks, LayoutGrid, Search, Ellipsis } from '@lucide/astro';
 import BaseHead, { type BaseHeadProps } from '../components/BaseHead.astro';
 import BrandMark from '../components/BrandMark.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
+import { SITE_NAME } from '../lib/site';
 
 export type NavTab = 'unscramble' | 'five-letter' | 'finder' | 'more';
 
@@ -151,7 +152,7 @@ const navItems: Array<{ id: NavTab; label: string; srSuffix?: string; href: stri
 
         <footer class="max-w-5xl w-full mx-auto mt-gutter-xl pt-gutter-lg pb-gutter-md border-t border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm text-body-sm text-on-surface-variant">
           <p class="text-pretty">
-            LetterLoupe &middot; Free English word helper using public-domain ENABLE words.
+            &copy; 2026 {SITE_NAME}. Site &amp; original code reserved; ENABLE words are public domain.
           </p>
           <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-gutter-md gap-y-1">
             <a href="/words/" class="min-h-12 inline-flex items-center hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">

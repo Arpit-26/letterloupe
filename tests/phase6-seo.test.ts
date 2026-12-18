@@ -172,6 +172,7 @@ describe('Phase 6 SEO, schema, OG images, sitemaps, and AI crawler files', () =>
 
       const orgNode = graph.find((n) => n['@type'] === 'Organization');
       expect(orgNode?.foundingDate).toBe('2026-12-17');
+      expect(orgNode?.sameAs).toEqual(['https://www.linkedin.com/in/arpitbhardwaj623']);
       const cp = orgNode?.contactPoint as Record<string, unknown> | undefined;
       expect(cp?.url).toBe(`${SITE_ORIGIN}/contact/`);
       expect(cp?.email).toBeUndefined();
@@ -238,10 +239,12 @@ describe('Phase 6 SEO, schema, OG images, sitemaps, and AI crawler files', () =>
     expect(notFound.h1Count).toBe(1);
     expect(notFound.robots).toContain('noindex');
 
-    // About page has "Who makes LetterLoupe", ENABLE, and wordfreq credits
+    // About page has "Who makes LetterLoupe", Arpit Bhardwaj, LinkedIn, ENABLE, and wordfreq credits
     const aboutHtml = readDist('about/index.html');
     for (const expected of [
       'Who makes LetterLoupe',
+      'Arpit Bhardwaj',
+      'https://www.linkedin.com/in/arpitbhardwaj623',
       'India',
       'December 17, 2026',
       '/contact/?topic=problem',
@@ -261,6 +264,10 @@ describe('Phase 6 SEO, schema, OG images, sitemaps, and AI crawler files', () =>
     ]) {
       expect(aboutHtml).toContain(expected);
     }
+    expect(aboutHtml).not.toMatch(/sahil|8278818396/i);
+
+    const homeHtml = readDist('index.html');
+    expect(homeHtml).toContain('&copy; 2026 LetterLoupe. Site &amp; original code reserved; ENABLE words are public domain.');
 
     // /word-stats.csv exists and contains length rows
     expect(fs.existsSync(path.join(DIST_DIR, 'word-stats.csv'))).toBe(true);
