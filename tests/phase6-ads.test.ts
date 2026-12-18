@@ -37,10 +37,17 @@ describe('Phase 6 AdSense helper, gated rendering, ads.txt, and no-ad pages', ()
 
     for (const rel of checkedPages) {
       const html = fs.readFileSync(path.join(DIST_DIR, rel), 'utf8');
-      expect(html, `${rel} contains adsbygoogle`).not.toContain('adsbygoogle');
+      expect(html, `${rel} missing AdSense verification script`).toContain(
+        'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2329265962864569'
+      );
+      expect(html, `${rel} contains ins.adsbygoogle`).not.toContain('class="adsbygoogle"');
+      expect(html, `${rel} contains data-ad-wrapper`).not.toContain('data-ad-wrapper=');
       expect(html, `${rel} contains Advertisements`).not.toContain('Advertisements');
     }
-    expect(fs.existsSync(path.join(DIST_DIR, 'ads.txt'))).toBe(false);
+    expect(fs.existsSync(path.join(DIST_DIR, 'ads.txt'))).toBe(true);
+    expect(fs.readFileSync(path.join(DIST_DIR, 'ads.txt'), 'utf8')).toContain(
+      'google.com, pub-2329265962864569, DIRECT, f08c47fec0942fa0'
+    );
   });
 
   it('never renders ad slots on About, Contact, Privacy, Terms, or More even with ads enabled', () => {

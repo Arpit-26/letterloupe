@@ -100,6 +100,10 @@ test.describe('Phase 7 PWA offline support, install prompt, and pattern JS budge
     let totalJsBytes = 0;
     page.on('response', async (resp) => {
       if (resp.request().resourceType() === 'script') {
+        const url = resp.url();
+        if (!url.startsWith('http://127.0.0.1') && !url.startsWith('http://localhost')) {
+          return;
+        }
         const body = await resp.body().catch(() => null);
         if (body) totalJsBytes += body.byteLength;
       }

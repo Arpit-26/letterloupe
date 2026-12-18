@@ -7,7 +7,7 @@ import {
   type FaqEntry,
 } from '../lib/seo/schema';
 import { buildAbsoluteUrl, SITE_NAME } from '../lib/site';
-import { getAdSenseClient, isAdsEnabled } from '../lib/ads';
+import { getAdSenseClient } from '../lib/ads';
 import type { OgProfileKey } from '../pages/og/[type].png';
 import unboundedWoff2 from '@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2?url';
 import lexendWoff2 from '@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2?url';
@@ -41,7 +41,6 @@ const canonicalPath =
     : `${rawPath}/`;
 const canonicalUrl = buildAbsoluteUrl(canonicalPath);
 const ogImageUrl = buildAbsoluteUrl(`/og/${ogType}.png`);
-const adsEnabled = isAdsEnabled();
 const adClient = getAdSenseClient();
 
 const jsonLd = buildPageJsonLd({
@@ -95,7 +94,7 @@ const jsonLd = buildPageJsonLd({
 <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
 
 {pwaInfo && <Fragment set:html={pwaInfo.webManifest.linkTag} />}
-{adsEnabled && adClient && (
+{adClient && (
   <script
     async
     src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(adClient)}`}

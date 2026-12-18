@@ -41,12 +41,14 @@ export function isAdsEnabled(): boolean {
   return raw === 'true';
 }
 
+export const DEFAULT_ADSENSE_CLIENT = 'ca-pub-2329265962864569';
+
 export function getAdSenseClient(): string {
   const raw =
     metaEnv?.PUBLIC_ADSENSE_CLIENT ??
     (typeof process !== 'undefined' ? process.env?.PUBLIC_ADSENSE_CLIENT : undefined) ??
     '';
-  return raw.trim();
+  return raw.trim() || DEFAULT_ADSENSE_CLIENT;
 }
 
 export function extractPublisherId(client: string): string {

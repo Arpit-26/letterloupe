@@ -7,7 +7,7 @@ import { AstroPWAIntegration } from '@vite-pwa/astro';
 import { loadEnv, type Plugin } from 'vite';
 import { getSiteUrl, SITE_NAME } from './src/lib/site';
 import { getLastModIsoForUrl } from './src/lib/seo/sitemap-lastmod';
-import { buildAdsTxtLine } from './src/lib/ads';
+import { buildAdsTxtLine, getAdSenseClient } from './src/lib/ads';
 import { buildCloudflareHeadersFile } from './src/lib/security/headers';
 import { getFormEndpoint } from './src/lib/contact';
 
@@ -68,7 +68,7 @@ export default defineConfig({
             );
           }
           const adsTxtPath = new URL('./public/ads.txt', import.meta.url);
-          const adClient = (process.env.PUBLIC_ADSENSE_CLIENT || '').trim();
+          const adClient = getAdSenseClient();
           const adsTxtLine = buildAdsTxtLine(adClient);
           if (adsTxtLine) {
             fs.writeFileSync(adsTxtPath, adsTxtLine, 'utf8');

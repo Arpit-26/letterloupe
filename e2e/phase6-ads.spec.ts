@@ -13,12 +13,17 @@ test.describe('Phase 6 AdSense slots (switchable off/on)', () => {
     for (const route of ['/', '/five-letter/', '/words/5-letter/starting-with-a/', '/words/8-letter/containing-e/']) {
       await page.goto(route);
       await expect(page.getByText('Advertisements')).toHaveCount(0);
-      await expect(page.locator('ins.adsbygoogle')).toHaveCount(0);
-      await expect(page.locator('script[src*="adsbygoogle"]')).toHaveCount(0);
+      await expect(page.locator('[data-ad-wrapper]')).toHaveCount(0);
+      await expect(
+        page.locator('head script[src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2329265962864569"]')
+      ).toHaveCount(1);
     }
 
     const adsTxt = await request.get('/ads.txt');
-    expect(adsTxt.status()).toBe(404);
+    expect(adsTxt.status()).toBe(200);
+    expect((await adsTxt.text()).trim()).toBe(
+      'google.com, pub-2329265962864569, DIRECT, f08c47fec0942fa0'
+    );
   });
 
   test('verifies AdSense script, ads.txt, placement, reserved height, 32px clearance, and 1-push guard when enabled', async ({

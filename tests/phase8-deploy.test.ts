@@ -59,6 +59,6 @@ describe('Phase 7 Cloudflare deployment configuration and readiness', () => {
     expect(fs.existsSync(path.join(ROOT, '.env'))).toBe(false);
 
     const distHome = fs.readFileSync(path.join(ROOT, 'dist', 'index.html'), 'utf8');
-    expect(distHome).not.toMatch(/googletagmanager|googlesyndication|gtag\(/i);
+    expect(distHome).not.toMatch(/googletagmanager|gtag\(/i);
   });
 });
