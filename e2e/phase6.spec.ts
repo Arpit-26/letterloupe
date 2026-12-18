@@ -32,6 +32,9 @@ test.describe('Phase 6 SEO, info pages, and footer navigation', () => {
       '/sitemap-patterns-0.xml',
       '/og/home.png',
       '/og/pattern.png',
+      '/og/5-letter-starting-with-a.png',
+      '/word-stats.csv',
+      '/ads.txt',
     ]) {
       const resp = await request.get(asset);
       expect(resp.status(), asset).toBe(200);

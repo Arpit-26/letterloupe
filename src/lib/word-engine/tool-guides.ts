@@ -140,6 +140,11 @@ export function getToolGuides(
             question: 'Does LetterLoupe include two-letter words?',
             answer: `Yes. When you unscramble three or more tiles, toggle the 2-letter filter chip to include valid ${twoLetterCount}-word two-letter ENABLE entries.`,
           },
+          {
+            question: 'Can I use LetterLoupe for Scrabble or Words With Friends?',
+            answer:
+              "You can use it to find and check words, but it uses ENABLE, a public-domain word list, not an official tournament dictionary. North American Scrabble tournaments use the NASPA Word List and most others use Collins Scrabble Words, so a few words valid here may not be valid there, and the reverse. LetterLoupe isn't affiliated with any game or publisher.",
+          },
         ],
       },
       'five-letter': {
@@ -303,6 +308,11 @@ export function getToolGuides(
             question: 'How long can checked words be?',
             answer:
               'ENABLE includes English words from 2 letters through 28 letters, and Word Checker automatically loads the matching length bucket.',
+          },
+          {
+            question: 'Can I use LetterLoupe for Scrabble or Words With Friends?',
+            answer:
+              "You can use it to find and check words, but it uses ENABLE, a public-domain word list, not an official tournament dictionary. North American Scrabble tournaments use the NASPA Word List and most others use Collins Scrabble Words, so a few words valid here may not be valid there, and the reverse. LetterLoupe isn't affiliated with any game or publisher.",
           },
         ],
       },

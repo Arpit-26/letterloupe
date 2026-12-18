@@ -1,4 +1,5 @@
 export type AdSlotVariant = 'mobile' | 'desktop-sidebar' | 'desktop-tall';
+export type AdSlotGroup = 'home' | 'results' | 'list';
 
 export const AD_VARIANT_SPECS: Record<
   AdSlotVariant,
@@ -41,6 +42,28 @@ export function isAdsEnabled(): boolean {
   return raw === 'true';
 }
 
+export function getAdSlotId(group: AdSlotGroup): string {
+  if (group === 'home') {
+    return (
+      metaEnv?.PUBLIC_AD_SLOT_HOME ??
+      (typeof process !== 'undefined' ? process.env?.PUBLIC_AD_SLOT_HOME : undefined) ??
+      ''
+    ).trim();
+  }
+  if (group === 'results') {
+    return (
+      metaEnv?.PUBLIC_AD_SLOT_RESULTS ??
+      (typeof process !== 'undefined' ? process.env?.PUBLIC_AD_SLOT_RESULTS : undefined) ??
+      ''
+    ).trim();
+  }
+  return (
+    metaEnv?.PUBLIC_AD_SLOT_LIST ??
+    (typeof process !== 'undefined' ? process.env?.PUBLIC_AD_SLOT_LIST : undefined) ??
+    ''
+  ).trim();
+}
+
 export const DEFAULT_ADSENSE_CLIENT = 'ca-pub-2329265962864569';
 
 export function getAdSenseClient(): string {
@@ -64,9 +87,9 @@ export function buildAdsTxtLine(client: string): string {
 }
 
 /**
- * Guarantees at most one AdSense push per slot per page load across searches/re-renders.
+ * Guarantees at most one AdSense push per placement per page load across searches/re-renders.
  */
-export function pushAdSlotOnce(insElement: HTMLElement | null, slotId: string): void {
+export function pushAdSlotOnce(insElement: HTMLElement | null, placementKey: string): void {
   if (typeof window === 'undefined' || !insElement) return;
   const win = window as Window & {
     adsbygoogle?: unknown[];
@@ -75,11 +98,11 @@ export function pushAdSlotOnce(insElement: HTMLElement | null, slotId: string): 
   if (!win.__llPushedAdSlots) {
     win.__llPushedAdSlots = new Set<string>();
   }
-  if (insElement.dataset.llAdPushed === 'true' || win.__llPushedAdSlots.has(slotId)) {
+  if (insElement.dataset.llAdPushed === 'true' || win.__llPushedAdSlots.has(placementKey)) {
     return;
   }
   insElement.dataset.llAdPushed = 'true';
-  win.__llPushedAdSlots.add(slotId);
+  win.__llPushedAdSlots.add(placementKey);
   try {
     win.adsbygoogle = win.adsbygoogle || [];
     win.adsbygoogle.push({});

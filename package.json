@@ -12,6 +12,7 @@
     "build": "node scripts/build-words.mjs && astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "check:live": "node scripts/check-live.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },

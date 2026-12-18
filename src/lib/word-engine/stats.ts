@@ -1,5 +1,5 @@
-import fs from 'node:fs';
 import path from 'node:path';
+import { WORD_DATA_VERSION } from '../seo/sitemap-lastmod';
 import { getAllPatternDataset } from './patterns';
 import { loadAllWordBucketsSyncDir } from './node-loader';
 
@@ -28,6 +28,11 @@ export interface EnableWordStats {
   totalWords: number;
   lengthRows: LengthStatsRow[];
   fiveLetterTotal: number;
+  fiveLetterTopFirstLetters: string[];
+  fiveLetterTopFirstCount: number;
+  fiveLetterTopLastLetters: string[];
+  fiveLetterTopLastCount: number;
+  fiveLetterMostCommonLetter: FiveLetterShareRow;
   fiveLetterShares: FiveLetterShareRow[];
   qWithoutUWords: string[];
 }
@@ -60,17 +65,16 @@ export function getEnableWordStats(
     const buckets = await loadAllWordBucketsSyncDir(wordsDir);
     const dataset = await getAllPatternDataset(wordsDir);
 
-    const enableTxtPath = path.resolve(process.cwd(), 'data/enable1.txt');
-    const sourceDate = fs.existsSync(enableTxtPath)
-      ? fs.statSync(enableTxtPath).mtime
-      : new Date();
-    const computedDateIso = sourceDate.toISOString().slice(0, 10);
-    const computedDateFormatted = sourceDate.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      timeZone: 'UTC',
-    });
+    const computedDateIso = WORD_DATA_VERSION;
+    const computedDateFormatted = new Date(`${WORD_DATA_VERSION}T00:00:00Z`).toLocaleDateString(
+      'en-US',
+      {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        timeZone: 'UTC',
+      }
+    );
 
     const lengths = Array.from(buckets.keys()).sort((a, b) => a - b);
     let totalWords = 0;
@@ -114,6 +118,7 @@ export function getEnableWordStats(
 
     qWithoutUWords.sort((a, b) => a.length - b.length || a.localeCompare(b));
 
+    const fiveRow = lengthRows.find((r) => r.length === 5);
     const fiveWords = buckets.get(5)?.words ?? [];
     const fiveLetterTotal = fiveWords.length;
     const fiveLetterCounts = new Map<string, number>();
@@ -142,12 +147,21 @@ export function getEnableWordStats(
       };
     });
 
+    const fiveLetterMostCommonLetter = fiveLetterShares.reduce((best, cur) =>
+      cur.count > best.count ? cur : best
+    );
+
     return {
       computedDateIso,
       computedDateFormatted,
       totalWords,
       lengthRows,
       fiveLetterTotal,
+      fiveLetterTopFirstLetters: fiveRow?.topFirstLetters ?? [],
+      fiveLetterTopFirstCount: fiveRow?.topFirstCount ?? 0,
+      fiveLetterTopLastLetters: fiveRow?.topLastLetters ?? [],
+      fiveLetterTopLastCount: fiveRow?.topLastCount ?? 0,
+      fiveLetterMostCommonLetter,
       fiveLetterShares,
       qWithoutUWords,
     };

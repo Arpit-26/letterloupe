@@ -1,1 +1,5 @@
+# ads.txt for https://letterloupe.pages.dev/
+# Lists every company allowed to sell ads on this site (IAB ads.txt standard).
+# Ad formats (anchor, vignette, in-page, display units) are chosen in AdSense, not here.
+# If you add another ad network later, paste the line it gives you below this one.
 google.com, pub-2329265962864569, DIRECT, f08c47fec0942fa0

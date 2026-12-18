@@ -74,8 +74,13 @@ describe('Phase 4 editorial tool guides, pattern FAQ wording, h3 headings, and /
 
     const statsHtml = fs.readFileSync(path.join(DIST_DIR, 'word-stats/index.html'), 'utf8');
     expect(statsHtml).toContain('172,823');
+    expect(statsHtml).toContain('8,636');
     expect(statsHtml).toContain('E, T');
     expect(statsHtml).toContain('<time datetime="');
+    expect(statsHtml).toContain('/word-stats.csv');
+    expect(statsHtml).toContain('/words/ranks.txt');
+    expect(statsHtml).toContain('Cite this page:');
+    expect(statsHtml).toContain('"@type":"Dataset"');
     expect(statsHtml).toContain(`Words with Q but no U (${stats.qWithoutUWords.length})`);
     expect(statsHtml).toContain('QAT');
 

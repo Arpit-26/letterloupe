@@ -21,6 +21,7 @@ const {
   toolName,
   breadcrumbs,
   faqs,
+  dataset,
 } = Astro.props;
 const pathname = Astro.url.pathname;
 
@@ -59,6 +60,7 @@ const navItems: Array<{ id: NavTab; label: string; srSuffix?: string; href: stri
       toolName={toolName}
       breadcrumbs={breadcrumbs}
       faqs={faqs}
+      dataset={dataset}
     />
   </head>
   <body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">

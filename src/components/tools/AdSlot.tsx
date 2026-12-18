@@ -2,29 +2,38 @@ import { useEffect, useRef } from 'react';
 import {
   AD_VARIANT_SPECS,
   getAdSenseClient,
+  getAdSlotId,
   isAdsEnabled,
   pushAdSlotOnce,
+  type AdSlotGroup,
   type AdSlotVariant,
 } from '../../lib/ads';
 
 interface AdSlotProps {
   slot?: string;
+  slotGroup?: AdSlotGroup;
   variant: AdSlotVariant;
   className?: string;
 }
 
-export function AdSlot({ slot = 'letterloupe-tool-slot', variant, className = '' }: AdSlotProps) {
-  const adsEnabled = isAdsEnabled();
+export function AdSlot({
+  slot = 'letterloupe-tool-slot',
+  slotGroup = 'results',
+  variant,
+  className = '',
+}: AdSlotProps) {
+  const slotId = getAdSlotId(slotGroup);
+  const shouldRender = isAdsEnabled() && slotId.length > 0;
   const adClient = getAdSenseClient();
   const spec = AD_VARIANT_SPECS[variant];
   const insRef = useRef<HTMLModElement>(null);
 
   useEffect(() => {
-    if (!adsEnabled) return;
+    if (!shouldRender) return;
     pushAdSlotOnce(insRef.current, slot);
-  }, [adsEnabled, slot]);
+  }, [shouldRender, slot]);
 
-  if (!adsEnabled) {
+  if (!shouldRender) {
     return null;
   }
 
@@ -57,7 +66,7 @@ export function AdSlot({ slot = 'letterloupe-tool-slot', variant, className = ''
               : { height: `${spec.heightPx}px` }),
           }}
           data-ad-client={adClient || undefined}
-          data-ad-slot={slot}
+          data-ad-slot={slotId}
           data-ad-format={spec.isResponsive ? 'auto' : undefined}
           data-full-width-responsive={spec.isResponsive ? 'true' : undefined}
         />

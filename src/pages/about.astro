@@ -1,7 +1,20 @@
 ---
 import { ChevronRight, ExternalLink, FileText } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { LAUNCH_DATE, MAKER_LOCATION, MAKER_NAME } from '../data/site';
 import type { FaqEntry } from '../lib/seo/schema';
+
+const LAST_UPDATED_ISO = '2026-12-18';
+const formatUtcDate = (isoDate: string) =>
+  new Date(`${isoDate}T00:00:00Z`).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+const launchDateFormatted = formatUtcDate(LAUNCH_DATE);
+const lastUpdatedFormatted = formatUtcDate(LAST_UPDATED_ISO);
+const makerName = MAKER_NAME.trim();
 
 const aboutFaqs: FaqEntry[] = [
   {
@@ -50,6 +63,27 @@ const aboutFaqs: FaqEntry[] = [
         LetterLoupe is a free, phone-first English word helper designed for instant lookups. Every word match happens locally in your browser using public-domain and openly licensed word data.
       </p>
     </header>
+
+    <section class="rounded-card bg-surface-container-low border border-outline p-gutter-lg flex flex-col gap-gutter-sm">
+      <h2 class="font-headline text-headline-md text-on-surface">Who makes LetterLoupe</h2>
+      {makerName && makerName.toLowerCase() !== 'letterloupe' ? (
+        <p class="font-body text-body-md text-on-surface-variant text-pretty">
+          LetterLoupe is built and maintained by {makerName}.
+        </p>
+      ) : null}
+      <p class="font-body text-body-md text-on-surface-variant text-pretty">
+        {makerName.toLowerCase() === 'letterloupe'
+          ? `LetterLoupe is built and maintained by the ${makerName} team in ${MAKER_LOCATION}, launched on `
+          : `LetterLoupe is an independent project run from ${MAKER_LOCATION}, launched on `}
+        <time datetime={LAUNCH_DATE}>{launchDateFormatted}</time>. If you spot a wrong or missing word,{' '}
+        <a href="/contact/?topic=problem" class="text-primary underline hover:opacity-85">
+          report it via the contact form
+        </a>.
+      </p>
+      <p class="font-label text-label-sm text-on-surface-variant">
+        Last updated: <time datetime={LAST_UPDATED_ISO}>{lastUpdatedFormatted}</time>
+      </p>
+    </section>
 
     <section class="rounded-card bg-surface-container-low border border-outline p-gutter-lg flex flex-col gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-on-surface">Public-domain word list (ENABLE)</h2>

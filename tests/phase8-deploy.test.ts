@@ -37,8 +37,9 @@ describe('Phase 7 Cloudflare deployment configuration and readiness', () => {
       expect(headers).toContain('X-Frame-Options: DENY');
       expect(headers).toContain('Referrer-Policy: strict-origin-when-cross-origin');
       expect(headers).toContain('Permissions-Policy: camera=(), microphone=(), geolocation=()');
-      expect(headers).toContain('Strict-Transport-Security:');
-      expect(headers).toContain("Content-Security-Policy: object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co");
+      expect(headers).toContain('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+      expect(headers).not.toContain('preload');
+      expect(headers).toContain("Content-Security-Policy: object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co; frame-ancestors 'none'");
       expect(headers).not.toContain('default-src');
       expect(headers).not.toContain('script-src');
     }
@@ -49,6 +50,9 @@ describe('Phase 7 Cloudflare deployment configuration and readiness', () => {
     expect(deployMd).toContain('PUBLIC_FORM_ACCESS_KEY');
     expect(deployMd).toContain('PUBLIC_ADS_ENABLED');
     expect(deployMd).toContain('PUBLIC_ADSENSE_CLIENT');
+    expect(deployMd).toContain('PUBLIC_AD_SLOT_HOME');
+    expect(deployMd).toContain('PUBLIC_AD_SLOT_RESULTS');
+    expect(deployMd).toContain('PUBLIC_AD_SLOT_LIST');
     expect(deployMd).toContain('/* https://letterloupe.pages.dev/:splat 301!');
     expect(deployMd).toContain('letterloupe.com');
   });

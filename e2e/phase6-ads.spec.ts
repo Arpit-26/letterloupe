@@ -21,7 +21,7 @@ test.describe('Phase 6 AdSense slots (switchable off/on)', () => {
 
     const adsTxt = await request.get('/ads.txt');
     expect(adsTxt.status()).toBe(200);
-    expect((await adsTxt.text()).trim()).toBe(
+    expect(await adsTxt.text()).toContain(
       'google.com, pub-2329265962864569, DIRECT, f08c47fec0942fa0'
     );
   });

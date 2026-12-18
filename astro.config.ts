@@ -7,7 +7,6 @@ import { AstroPWAIntegration } from '@vite-pwa/astro';
 import { loadEnv, type Plugin } from 'vite';
 import { getSiteUrl, SITE_NAME } from './src/lib/site';
 import { getLastModIsoForUrl } from './src/lib/seo/sitemap-lastmod';
-import { buildAdsTxtLine, getAdSenseClient } from './src/lib/ads';
 import { buildCloudflareHeadersFile } from './src/lib/security/headers';
 import { getFormEndpoint } from './src/lib/contact';
 
@@ -18,6 +17,9 @@ for (const key of [
   'PUBLIC_FORM_ACCESS_KEY',
   'PUBLIC_ADS_ENABLED',
   'PUBLIC_ADSENSE_CLIENT',
+  'PUBLIC_AD_SLOT_HOME',
+  'PUBLIC_AD_SLOT_RESULTS',
+  'PUBLIC_AD_SLOT_LIST',
 ] as const) {
   if (loadedEnv[key] && !process.env[key]) {
     process.env[key] = loadedEnv[key];
@@ -58,24 +60,8 @@ export default defineConfig({
   prefetch: false,
   integrations: [
     {
-      name: 'letterloupe-build-env-check',
+      name: 'letterloupe-build-headers',
       hooks: {
-        'astro:build:start': ({ logger }) => {
-          const formEndpoint = getFormEndpoint();
-          if (!formEndpoint) {
-            logger.warn(
-              'PUBLIC_FORM_ENDPOINT is empty; /contact/ form is rendered disabled.'
-            );
-          }
-          const adsTxtPath = new URL('./public/ads.txt', import.meta.url);
-          const adClient = getAdSenseClient();
-          const adsTxtLine = buildAdsTxtLine(adClient);
-          if (adsTxtLine) {
-            fs.writeFileSync(adsTxtPath, adsTxtLine, 'utf8');
-          } else if (fs.existsSync(adsTxtPath)) {
-            fs.unlinkSync(adsTxtPath);
-          }
-        },
         'astro:build:done': ({ dir }) => {
           const formEndpoint = getFormEndpoint();
           fs.writeFileSync(
@@ -88,7 +74,11 @@ export default defineConfig({
     },
     react(),
     sitemap({
-      filter: (page) => !page.includes('/404') && !page.includes('/og/'),
+      filter: (page) =>
+        !page.includes('/404') &&
+        !page.includes('/og/') &&
+        !page.endsWith('/more/') &&
+        !page.endsWith('/more'),
       serialize(item) {
         item.lastmod = getLastModIsoForUrl(item.url);
         return item;

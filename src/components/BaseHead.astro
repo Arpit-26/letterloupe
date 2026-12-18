@@ -4,23 +4,24 @@ import {
   buildPageJsonLd,
   serializeJsonLd,
   type BreadcrumbItem,
+  type DatasetSchemaOptions,
   type FaqEntry,
 } from '../lib/seo/schema';
 import { buildAbsoluteUrl, SITE_NAME } from '../lib/site';
 import { getAdSenseClient } from '../lib/ads';
-import type { OgProfileKey } from '../pages/og/[type].png';
 import unboundedWoff2 from '@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2?url';
 import lexendWoff2 from '@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2?url';
 
 export interface BaseHeadProps {
   title: string;
   description: string;
-  ogType?: OgProfileKey;
+  ogType?: string;
   noindex?: boolean;
   pageKind?: 'tool' | 'webpage' | 'contact';
   toolName?: string;
   breadcrumbs?: BreadcrumbItem[];
   faqs?: FaqEntry[];
+  dataset?: DatasetSchemaOptions;
 }
 
 const {
@@ -32,6 +33,7 @@ const {
   toolName,
   breadcrumbs,
   faqs,
+  dataset,
 } = Astro.props;
 
 const rawPath = Astro.url.pathname;
@@ -51,6 +53,7 @@ const jsonLd = buildPageJsonLd({
   toolName,
   breadcrumbs,
   faqs,
+  dataset,
 });
 ---
 

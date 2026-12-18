@@ -1,6 +1,7 @@
 import type {
   BreadcrumbList,
   ContactPage,
+  Dataset,
   FAQPage,
   Graph,
   Organization,
@@ -10,6 +11,7 @@ import type {
   WebSite,
 } from 'schema-dts';
 import { buildAbsoluteUrl, SITE, SITE_NAME } from '../site';
+import { LAUNCH_DATE, SAME_AS } from '../../data/site';
 
 export { buildAbsoluteUrl, SITE, SITE as SITE_URL, SITE_NAME };
 
@@ -23,6 +25,21 @@ export interface FaqEntry {
   answer: string;
 }
 
+export interface DatasetDistributionItem {
+  name: string;
+  contentPath: string;
+  encodingFormat: string;
+  license?: string;
+}
+
+export interface DatasetSchemaOptions {
+  name: string;
+  description: string;
+  dateModified: string;
+  licenses: string[];
+  distributions: DatasetDistributionItem[];
+}
+
 export interface PageSchemaOptions {
   canonicalUrl: string;
   title: string;
@@ -31,6 +48,7 @@ export interface PageSchemaOptions {
   toolName?: string;
   breadcrumbs?: BreadcrumbItem[];
   faqs?: FaqEntry[];
+  dataset?: DatasetSchemaOptions;
 }
 
 export function buildPageJsonLd(opts: PageSchemaOptions): Graph {
@@ -39,6 +57,8 @@ export function buildPageJsonLd(opts: PageSchemaOptions): Graph {
     '@id': `${SITE}/#organization`,
     name: SITE_NAME,
     url: `${SITE}/`,
+    foundingDate: LAUNCH_DATE,
+    ...(SAME_AS.length > 0 ? { sameAs: SAME_AS } : {}),
     logo: {
       '@type': 'ImageObject',
       url: buildAbsoluteUrl('/icons/icon-512.png'),
@@ -145,6 +165,30 @@ export function buildPageJsonLd(opts: PageSchemaOptions): Graph {
       })),
     };
     graphNodes.push(faqNode);
+  }
+
+  if (opts.dataset) {
+    const datasetNode: Dataset = {
+      '@type': 'Dataset',
+      '@id': `${opts.canonicalUrl}#dataset`,
+      name: opts.dataset.name,
+      description: opts.dataset.description,
+      url: opts.canonicalUrl,
+      dateModified: opts.dataset.dateModified,
+      isAccessibleForFree: true,
+      creator: {
+        '@id': `${SITE}/#organization`,
+      },
+      license: opts.dataset.licenses,
+      distribution: opts.dataset.distributions.map((dist) => ({
+        '@type': 'DataDownload',
+        name: dist.name,
+        contentUrl: buildAbsoluteUrl(dist.contentPath),
+        encodingFormat: dist.encodingFormat,
+        ...(dist.license ? { license: dist.license } : {}),
+      })),
+    };
+    graphNodes.push(datasetNode);
   }
 
   return {

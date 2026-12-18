@@ -141,6 +141,14 @@ export default function WordCheckerTool() {
                 >
                   Find anagrams
                 </a>
+                <a
+                  href={`https://en.wiktionary.org/wiki/${encodeURIComponent(result.word.toLowerCase())}`}
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-flex items-center justify-center min-h-12 px-gutter-lg rounded-full bg-surface border border-outline hover:border-primary font-label text-label-md text-primary"
+                >
+                  Look up the meaning on Wiktionary
+                </a>
               </div>
             </div>
           ) : (

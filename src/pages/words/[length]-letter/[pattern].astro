@@ -48,7 +48,7 @@ const kindLabel =
   title={page.title}
   description={page.description}
   activeTab="finder"
-  ogType="pattern"
+  ogType={`${page.length}-letter-${page.slug}`}
   pageKind="webpage"
   breadcrumbs={[
     { name: 'Home', path: '/' },

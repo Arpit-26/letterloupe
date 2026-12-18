@@ -2,24 +2,28 @@
 import {
   AD_VARIANT_SPECS,
   getAdSenseClient,
+  getAdSlotId,
   isAdsEnabled,
+  type AdSlotGroup,
   type AdSlotVariant,
 } from '../lib/ads';
 
 interface Props {
   slot: string;
+  slotGroup?: AdSlotGroup;
   variant?: AdSlotVariant;
   className?: string;
 }
 
-const { slot, variant = 'mobile', className = '' } = Astro.props;
-const adsEnabled = isAdsEnabled();
+const { slot, slotGroup = 'home', variant = 'mobile', className = '' } = Astro.props;
+const slotId = getAdSlotId(slotGroup);
+const shouldRender = isAdsEnabled() && slotId.length > 0;
 const adClient = getAdSenseClient();
 const spec = AD_VARIANT_SPECS[variant];
 ---
 
 {
-  adsEnabled ? (
+  shouldRender ? (
     <aside
       aria-label="Advertisements"
       data-ad-wrapper={variant}
@@ -37,14 +41,16 @@ const spec = AD_VARIANT_SPECS[variant];
           class="adsbygoogle"
           style={spec.insStyle}
           data-ad-client={adClient || undefined}
-          data-ad-slot={slot}
+          data-ad-slot={slotId}
           data-ad-format={spec.isResponsive ? 'auto' : undefined}
           data-full-width-responsive={spec.isResponsive ? 'true' : undefined}
         />
       </div>
       <script is:inline define:vars={{ slot }}>
         (function () {
-          var el = document.querySelector('ins.adsbygoogle[data-ad-slot="' + slot + '"]');
+          var el = document.querySelector(
+            'aside[data-ad-slot-name="' + slot + '"] ins.adsbygoogle'
+          );
           if (!el || el.dataset.llAdPushed === 'true') return;
           window.__llPushedAdSlots = window.__llPushedAdSlots || new Set();
           if (window.__llPushedAdSlots.has(slot)) return;

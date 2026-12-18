@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { generateOpenGraphImage } from 'astro-og-canvas';
+import { getAllPatternDataset } from '../../lib/word-engine/patterns';
 
 const ROOT_PACKAGE_JSON = path.resolve(process.cwd(), 'package.json');
 const pkgRequire = createRequire(
@@ -19,7 +20,8 @@ const LOGO_PATH = path.resolve(process.cwd(), 'brand', 'icon-192.png');
 export const OG_PROFILES = {
   home: {
     title: 'LetterLoupe — Word Finder & Unscrambler',
-    description: 'Type the letters you have and see every English word they make, common first and longest first.',
+    description:
+      'Type the letters you have and see every English word they make, common first and longest first.',
     bgGradient: [
       [241, 240, 255],
       [255, 255, 255],
@@ -28,7 +30,8 @@ export const OG_PROFILES = {
   },
   'five-letter': {
     title: '5-Letter Word Helper | LetterLoupe',
-    description: 'Filter 5-letter English words cleanly using green, amber, and grey tile position clues.',
+    description:
+      'Filter 5-letter English words cleanly using green, amber, and grey tile position clues.',
     bgGradient: [
       [241, 240, 255],
       [255, 255, 255],
@@ -37,7 +40,8 @@ export const OG_PROFILES = {
   },
   finder: {
     title: 'Word Finder & Pattern Search | LetterLoupe',
-    description: 'Search English words by starting letter, ending letter, contained letters, length, or wildcard slots.',
+    description:
+      'Search English words by starting letter, ending letter, contained letters, length, or wildcard slots.',
     bgGradient: [
       [241, 240, 255],
       [255, 255, 255],
@@ -64,7 +68,8 @@ export const OG_PROFILES = {
   },
   pattern: {
     title: 'English Word Lists (3–8 Letters) | LetterLoupe',
-    description: 'Browse curated A–Z word lists by length, starting letter, ending letter, and contained letter.',
+    description:
+      'Browse curated A–Z word lists by length, starting letter, ending letter, and contained letter.',
     bgGradient: [
       [241, 240, 255],
       [255, 255, 255],
@@ -73,7 +78,8 @@ export const OG_PROFILES = {
   },
   more: {
     title: 'Install LetterLoupe & Switch Appearance',
-    description: 'Add LetterLoupe to your home screen for instant offline word lookups and pick System, Light, or Dark mode.',
+    description:
+      'Add LetterLoupe to your home screen for instant offline word lookups and pick System, Light, or Dark mode.',
     bgGradient: [
       [241, 240, 255],
       [255, 255, 255],
@@ -82,7 +88,8 @@ export const OG_PROFILES = {
   },
   info: {
     title: 'About LetterLoupe — Open Word Data & Policy',
-    description: 'Learn how LetterLoupe works offline using public-domain ENABLE words and CC BY-SA 4.0 wordfreq rankings.',
+    description:
+      'Learn how LetterLoupe works offline using public-domain ENABLE words and CC BY-SA 4.0 wordfreq rankings.',
     bgGradient: [
       [241, 240, 255],
       [255, 255, 255],
@@ -93,15 +100,38 @@ export const OG_PROFILES = {
 
 export type OgProfileKey = keyof typeof OG_PROFILES;
 
+interface OgRouteProps {
+  title: string;
+  description: string;
+  bgGradient: [number, number, number][];
+  borderColor: [number, number, number];
+}
+
 export const getStaticPaths: GetStaticPaths = async () => {
-  return (Object.keys(OG_PROFILES) as OgProfileKey[]).map((type) => ({
+  const staticPaths = (Object.keys(OG_PROFILES) as OgProfileKey[]).map((type) => ({
     params: { type },
+    props: OG_PROFILES[type] satisfies OgRouteProps,
   }));
+
+  const dataset = await getAllPatternDataset();
+  const patternPaths = dataset.pages.map((page) => ({
+    params: { type: `${page.length}-letter-${page.slug}` },
+    props: {
+      title: page.h1,
+      description: `${page.totalWords.toLocaleString('en-US')} words`,
+      bgGradient: [
+        [241, 240, 255],
+        [255, 255, 255],
+      ] as [number, number, number][],
+      borderColor: [51, 70, 232] as [number, number, number],
+    } satisfies OgRouteProps,
+  }));
+
+  return [...staticPaths, ...patternPaths];
 };
 
-export const GET: APIRoute = async ({ params }) => {
-  const key = (params.type as OgProfileKey) ?? 'home';
-  const profile = OG_PROFILES[key] ?? OG_PROFILES.home;
+export const GET: APIRoute = async ({ props }) => {
+  const profile = (props as OgRouteProps | undefined) ?? OG_PROFILES.home;
 
   const pngBuffer = await generateOpenGraphImage({
     cacheDir: false,

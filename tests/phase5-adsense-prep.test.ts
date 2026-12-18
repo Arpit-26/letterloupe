@@ -13,25 +13,25 @@ describe('Phase 5 AdSense readiness, privacy disclosures, CSP, and full-page loa
     expect(cspDefault).toContain("frame-ancestors 'none'");
     expect(cspDefault).toContain("form-action 'self'");
 
-    const cspWeb3Forms = buildCspHeader('https://api.web3forms.com/submit');
-    expect(cspWeb3Forms).toContain("form-action 'self' https://api.web3forms.com");
-
-    const cspFormspree = buildCspHeader('https://formspree.io/f/testform');
-    expect(cspFormspree).toContain("form-action 'self' https://formspree.io");
+    const cspFormSubmit = buildCspHeader('https://formsubmit.co/bhardwajarpit79@gmail.com');
+    expect(cspFormSubmit).toContain("form-action 'self' https://formsubmit.co");
 
     for (const removed of ['default-src', 'script-src', 'img-src', 'connect-src', 'frame-src']) {
-      expect(cspWeb3Forms).not.toContain(removed);
+      expect(cspFormSubmit).not.toContain(removed);
     }
 
-    const headersFile = buildCloudflareHeadersFile('https://api.web3forms.com/submit');
+    const headersFile = buildCloudflareHeadersFile('https://formsubmit.co/bhardwajarpit79@gmail.com');
     expect(headersFile).toContain(
-      "Content-Security-Policy: object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; frame-ancestors 'none'"
+      "Content-Security-Policy: object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co; frame-ancestors 'none'"
     );
+    expect(headersFile).toContain('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+    expect(headersFile).not.toContain('preload');
   });
 
-  it('includes Google Ads cookie opt-out links, Contact form section, and Cloudflare Pages in Privacy', () => {
+  it('includes Google Ads cookie opt-out links, Web Analytics, Contact form section, and Cloudflare Pages in Privacy', () => {
     const privacy = fs.readFileSync(path.join(DIST_DIR, 'privacy/index.html'), 'utf8');
     expect(privacy).toContain('hosted as a static website on Cloudflare Pages');
+    expect(privacy).toContain('Cloudflare Web Analytics counts page visits without setting cookies');
     expect(privacy).toContain('Third-party vendors, including Google, use cookies to serve ads');
     expect(privacy).toContain('https://adssettings.google.com');
     expect(privacy).toContain('https://www.aboutads.info');

@@ -126,6 +126,10 @@ test.describe('Phase 3 tools UI at 390x844', () => {
     const checkerInput = page.getByLabel('Enter a word to verify against ENABLE', { exact: false });
     await checkerInput.fill('RETINAS');
     await expect(page.getByRole('heading', { name: 'RETINAS is a valid word' })).toBeVisible();
+    const wiktionaryLink = page.getByRole('link', { name: 'Look up the meaning on Wiktionary' });
+    await expect(wiktionaryLink).toHaveAttribute('href', 'https://en.wiktionary.org/wiki/retinas');
+    await expect(wiktionaryLink).toHaveAttribute('target', '_blank');
+    await expect(wiktionaryLink).toHaveAttribute('rel', 'noopener');
     await checkerInput.fill('XYZZZ');
     await expect(page.getByRole('heading', { name: 'XYZZZ is not in ENABLE' })).toBeVisible();
 
